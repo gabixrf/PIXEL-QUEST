@@ -1,6 +1,8 @@
+
 <?php
 session_start();
 require_once "conexao.php";
+require_once __DIR__ . "/includes/missao_status.php";
 
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
@@ -99,25 +101,35 @@ $lista = $conexao->query(
 $st = $conexao->prepare(
     "SELECT a.id, a.regiao_id, a.titulo,
 
-        (SELECT COUNT(*)
-         FROM exercicios e
-         WHERE e.aula_id = a.id
-         AND e.ativo = 1) AS total,
+        ((SELECT COUNT(*)
+          FROM exercicios e
+          WHERE e.aula_id = a.id
+          AND e.ativo = 1) +
+         (SELECT COUNT(*)
+          FROM questoes q
+          WHERE q.aula_id = a.id
+          AND q.ativa = 1)) AS total,
 
-        (SELECT COUNT(*)
-         FROM progresso p
-         INNER JOIN exercicios e ON e.id = p.exercicio_id
-         WHERE e.aula_id = a.id
-         AND e.ativo = 1
-         AND p.usuario_id = ?
-         AND p.concluido = 1) AS feitos
+        ((SELECT COUNT(*)
+          FROM progresso p
+          INNER JOIN exercicios e ON e.id = p.exercicio_id
+          WHERE e.aula_id = a.id
+          AND e.ativo = 1
+          AND p.usuario_id = ?
+          AND p.concluido = 1) +
+         (SELECT COUNT(*)
+          FROM progresso_questoes pq
+          INNER JOIN questoes q ON q.id = pq.questao_id
+          WHERE q.aula_id = a.id
+          AND q.ativa = 1
+          AND pq.usuario_id = ?)) AS feitos
 
      FROM aulas a
      WHERE a.publicada = 1
      ORDER BY a.regiao_id, a.ordem"
 );
 
-$st->execute([$uid]);
+$st->execute([$uid, $uid]);
 
 $aulas = [];
 
@@ -190,38 +202,21 @@ $total_regioes = count($infos);
 
 /* MISSÃO */
 
-$st = $conexao->prepare(
-    "SELECT m.titulo,
-
-        (SELECT COUNT(*)
-         FROM progresso p
-         WHERE p.missao_id = m.id
-         AND p.usuario_id = ?
-         AND p.concluido = 1) AS ok
-
-     FROM missoes m
-     WHERE m.ativa = 1
-     AND m.regiao_id = ?
-     ORDER BY m.id DESC
-     LIMIT 1"
-);
-
-$st->execute([$uid, $id]);
-
-$m = $st->fetch();
+$statusMissao = status_missao($conexao, $uid, (int) $id);
+$m = $statusMissao["missao"] ?? null;
 
 if (!$m) {
     $missao = "nenhuma";
-} elseif ($regiao["feitos"] < $regiao["total"]) {
+} elseif (!$statusMissao["liberada"]) {
     $missao = "trancada";
-} elseif ((int) $m["ok"] > 0) {
+} elseif ($statusMissao["concluida"]) {
     $missao = "feita";
 } else {
     $missao = "aberta";
 }
 
 $missao_texto = [
-    "trancada" => "Conclua todos os exercícios da região para abrir a missão.",
+    "trancada" => "Conclua todas as atividades da região para abrir a missão.",
     "aberta" => "Missão disponível. Você já pode enfrentar este desafio!",
     "feita" => "Missão concluída. Bom trabalho, aventureiro!",
 ];
@@ -374,9 +369,11 @@ $aulas_feitas = count(array_filter(
 
         <div class="reg-anel" style="--pct: <?= $pct ?>">
 
-            <svg viewBox="0 0 120 120"
-                 role="img"
-                 aria-label="<?= $pct ?>% da região concluído">
+            <svg
+                viewBox="0 0 120 120"
+                role="img"
+                aria-label="<?= $pct ?>% da região concluído"
+            >
 
                 <defs>
                     <linearGradient id="reg-grad" x1="0" y1="0" x2="1" y2="1">
@@ -651,5 +648,4 @@ $aulas_feitas = count(array_filter(
 ></script>
 
 </body>
-
 </html>

@@ -2835,3 +2835,583 @@ body.pagina-historia.saindo::after { animation: his-escurecer .45s steps(6) forw
     .pagina-historia *::before,
     .pagina-historia *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* =====================================================
+   DASHBOARD (dashboard.php) — TELA ÚNICA, SEM ROLAGEM
+   VERSÃO FINAL CONSOLIDADA.
+   No style.css, APAGUE tudo a partir do comentário
+   "DASHBOARD (dashboard.php) — TELA ÚNICA, SEM ROLAGEM"
+   até o FIM do arquivo (inclui os blocos que colei depois dele)
+   e cole este bloco no lugar.
+   Tudo é escopado em body.pagina-inicio: as outras páginas
+   não são afetadas.
+===================================================== */
+
+body.pagina-inicio {
+    --nav-h: 64px;
+    --cx-borda: #2a3170;
+    --cx-card: #0d1438;
+    --cx-roxo: #a78bfa;
+    --cx-ouro: #ffb900;
+
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    /* fundo: noite com brilho roxo atrás do mapa */
+    background-color: #060a20;
+    background-image:
+        radial-gradient(ellipse 55% 60% at 72% 55%, rgba(105, 56, 255, .20), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 8% 100%, rgba(56, 189, 248, .10), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(120, 85, 232, .10), transparent 70%),
+        linear-gradient(#060a20, #0a1033 65%, #0d1440);
+    background-attachment: fixed;
+}
+
+/* ---------- FUNDO: estrelas ---------- */
+
+body.pagina-inicio::before,
+body.pagina-inicio::after {
+    display: block;
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transform: none;
+}
+
+/* estrelas pequenas, paradas */
+body.pagina-inicio::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' shape-rendering='crispEdges' fill='%23ffffff' fill-opacity='.45'%3E%3Crect x='14' y='22' width='2' height='2'/%3E%3Crect x='60' y='150' width='2' height='2'/%3E%3Crect x='98' y='60' width='2' height='2'/%3E%3Crect x='150' y='18' width='2' height='2'/%3E%3Crect x='176' y='120' width='2' height='2'/%3E%3Crect x='36' y='98' width='2' height='2'/%3E%3Crect x='120' y='180' width='2' height='2'/%3E%3Crect x='190' y='170' width='2' height='2'/%3E%3Crect x='80' y='10' width='2' height='2'/%3E%3Crect x='140' y='96' width='2' height='2'/%3E%3C/svg%3E");
+    animation: none;
+}
+
+/* estrelas em cruz, piscam devagar no mesmo lugar */
+body.pagina-inicio::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' shape-rendering='crispEdges'%3E%3Cg fill='%23c4b5fd'%3E%3Crect x='51' y='56' width='2' height='6'/%3E%3Crect x='49' y='58' width='6' height='2'/%3E%3Crect x='271' y='201' width='2' height='6'/%3E%3Crect x='269' y='203' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23ffd36b'%3E%3Crect x='211' y='36' width='2' height='6'/%3E%3Crect x='209' y='38' width='6' height='2'/%3E%3Crect x='121' y='251' width='2' height='6'/%3E%3Crect x='119' y='253' width='6' height='2'/%3E%3C/g%3E%3C/svg%3E");
+    animation: ceuPiscar 6s ease-in-out infinite alternate;
+}
+
+@keyframes ceuPiscar {
+    from { opacity: .25; }
+    to   { opacity: .9; }
+}
+
+/* ---------- NAVBAR (cx-nav) ---------- */
+
+body.pagina-inicio .cx-nav {
+    position: relative;
+    z-index: 50;
+    flex: none;
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    background-color: #0a1030;
+    border-bottom: 4px solid var(--cx-borda);
+    box-shadow: 0 4px 0 #03051a;
+}
+
+body.pagina-inicio .cx-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #c4b5fd;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    white-space: nowrap;
+    text-shadow: 3px 3px 0 #3b2a85;
+}
+
+body.pagina-inicio .cx-logo svg { width: 28px; height: 28px; }
+
+body.pagina-inicio .cx-menu {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 18px;
+}
+
+body.pagina-inicio .cx-menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 2px solid transparent;
+    color: #d8dcef;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform .1s, background-color .1s, border-color .1s;
+}
+
+body.pagina-inicio .cx-menu a:hover {
+    color: #fff;
+    background-color: #161d4d;
+    border-color: #6650a4;
+    box-shadow: 3px 3px 0 #03051a;
+    transform: translate(-1px, -1px);
+}
+
+body.pagina-inicio .cx-menu a:active {
+    box-shadow: none;
+    transform: translate(2px, 2px);
+}
+
+body.pagina-inicio .cx-menu a.ativo {
+    color: #fff;
+    background-color: #111847;
+    border-color: #343b63;
+}
+
+body.pagina-inicio .cx-menu a.ativo .cx-ico { color: var(--cx-ouro); }
+
+body.pagina-inicio .cx-menu .cx-sair {
+    margin-left: auto;
+    border-color: #343b63;
+}
+
+body.pagina-inicio .cx-ico {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: currentColor;
+    shape-rendering: crispEdges;
+}
+
+body.pagina-inicio .cx-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--cx-ouro);
+    color: #2e2300;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    box-shadow: 0 4px 0 #b37f00, 0 0 0 3px rgba(255, 185, 0, .2);
+}
+
+body.pagina-inicio .cx-toggle {
+    display: none;
+    position: relative;
+    width: 42px;
+    height: 42px;
+    margin-left: auto;
+    padding: 0;
+    background: #111847;
+    border: 2px solid #343b63;
+    cursor: pointer;
+}
+
+body.pagina-inicio .cx-toggle span,
+body.pagina-inicio .cx-toggle span::before,
+body.pagina-inicio .cx-toggle span::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    width: 18px;
+    height: 3px;
+    background: #fff;
+}
+
+body.pagina-inicio .cx-toggle span { top: 17px; }
+body.pagina-inicio .cx-toggle span::before { left: 0; top: -6px; }
+body.pagina-inicio .cx-toggle span::after { left: 0; top: 6px; }
+
+/* ---------- LAYOUT: 2 colunas, altura = tela ---------- */
+
+body.pagina-inicio .conteudo-dashboard {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: clamp(10px, 2vh, 26px) clamp(16px, 2.4vw, 40px);
+    display: grid;
+    grid-template-columns: minmax(330px, 28rem) minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 48px);
+    align-items: center;
+}
+
+/* a coluna da esquerda tem a mesma altura do mapa */
+body.pagina-inicio .topo-inicio {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(18px, 3.4vh, 34px);
+    min-height: 0;
+    margin: 0;
+}
+
+/* remove o painel escuro antigo atrás do texto (os cards já têm fundo) */
+body.pagina-inicio .topo-inicio::before { display: none; }
+
+/* ---------- SAUDAÇÃO ---------- */
+
+body.pagina-inicio .boas-vindas {
+    margin: 0;
+}
+
+body.pagina-inicio .boas-vindas h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(22px, 4.2vh, 38px);
+    line-height: 1.5;
+    text-shadow: 3px 3px 0 #3b2a85;
+}
+
+/* barrinha pixel dourada embaixo do nome */
+body.pagina-inicio .boas-vindas h1::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 6px;
+    margin-top: clamp(10px, 1.8vh, 16px);
+    background: var(--cx-ouro);
+    box-shadow: 4px 4px 0 #3b2a85;
+}
+
+/* ---------- TRILHA (bolinhas ligadas por linha pontilhada) ---------- */
+
+body.pagina-inicio .area-trilha { padding: 0; }
+
+body.pagina-inicio .area-trilha h2 {
+    margin: 0 0 8px;
+    color: var(--cx-roxo);
+    font-size: clamp(11px, 1.9vh, 14px);
+}
+
+body.pagina-inicio .area-trilha > p {
+    margin: 0 0 clamp(16px, 2.8vh, 26px);
+    color: #cdd2e4;
+    font-size: clamp(10px, 1.5vh, 12px);
+    line-height: 1.5;
+}
+
+body.pagina-inicio .trilha {
+    --gt: clamp(22px, 4.2vh, 44px); /* espaço entre uma região e outra */
+    display: flex;
+    flex-direction: column;
+    gap: var(--gt);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.pagina-inicio .trilha::before { display: none; }
+
+body.pagina-inicio .trilha li { position: relative; }
+
+/* linha pontilhada ligando uma bolinha à próxima */
+body.pagina-inicio .topo-inicio .trilha li:not(:last-child)::before {
+    display: block;
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 13px;
+    bottom: calc(-1 * var(--gt) - 13px);
+    width: 4px;
+    background: repeating-linear-gradient(180deg, #4a5280 0 10px, transparent 10px 18px);
+    transform-origin: top;
+}
+
+body.pagina-inicio .trilha a {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: start;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-align: left;
+    color: #fff;
+}
+
+body.pagina-inicio .trilha-no {
+    position: relative;
+    z-index: 1;
+    grid-row: 1 / span 2;
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    background: var(--cor);
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #060a20, 0 3px 8px rgba(0, 0, 0, .6);
+    transition: transform .2s, box-shadow .2s;
+}
+
+body.pagina-inicio .trilha-no::before { content: none; }
+
+body.pagina-inicio .trilha strong {
+    display: block;
+    margin: 4px 0 6px;
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 1.5vh, 11px);
+    line-height: 1.8;
+    transition: color .2s;
+}
+
+body.pagina-inicio .trilha-desc {
+    display: block;
+    max-width: none;
+    margin: 0;
+    color: #c2c8dc;
+    font-size: clamp(10px, 1.45vh, 12px);
+    line-height: 1.7;
+}
+
+body.pagina-inicio .trilha a:hover strong,
+body.pagina-inicio .trilha a.destaque strong { color: var(--cor); }
+
+body.pagina-inicio .trilha a:hover .trilha-no,
+body.pagina-inicio .trilha a.destaque .trilha-no {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 3px #060a20, 0 0 18px var(--cor);
+}
+
+body.pagina-inicio .trilha a:focus-visible {
+    outline: 3px solid #ffb900;
+    outline-offset: 6px;
+}
+
+body.pagina-inicio .trilha a.bloqueado { opacity: .5; filter: grayscale(1); cursor: not-allowed; }
+
+/* ---------- MAPA: o maior que cabe na altura da tela ---------- */
+
+body.pagina-inicio .area-mapa {
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body.pagina-inicio .area-mapa .mapa-animado {
+    /* proporção da imagem 1376x768 = 1.7917 */
+    width: min(100%, calc((100dvh - var(--nav-h) - 4px - 2 * clamp(10px, 2vh, 26px) - 24px) * 1.7917));
+    max-width: none;
+    margin: 0 auto;
+}
+
+body.pagina-inicio .imagem-mapa {
+    box-shadow: 0 0 0 3px var(--cx-borda), 0 6px 0 #03051a, 0 0 25px rgba(93, 75, 220, .25);
+}
+
+body.pagina-inicio .ponto-mapa.bloqueado { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+
+/* ---------- TELAS BAIXAS (notebooks): compacta mais ---------- */
+
+@media (max-height: 760px) and (min-width: 1001px) {
+    body.pagina-inicio .area-trilha > p { display: none; }
+}
+
+@media (max-height: 620px) and (min-width: 1001px) {
+    body.pagina-inicio .trilha-desc { display: none; }
+}
+
+/* ---------- TABLET / CELULAR: volta a rolar, 1 coluna ---------- */
+
+@media (max-width: 1000px) {
+    body.pagina-inicio {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+        display: block;
+    }
+
+    body.pagina-inicio .cx-nav {
+        position: sticky;
+        top: 0;
+        padding: 0 16px;
+    }
+
+    body.pagina-inicio .cx-toggle { display: block; }
+
+    body.pagina-inicio .cx-avatar { order: 3; }
+
+    body.pagina-inicio .cx-menu {
+        display: none;
+        position: absolute;
+        top: calc(var(--nav-h) + 4px);
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 12px 16px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        background: #0a1030;
+        border-bottom: 4px solid var(--cx-borda);
+    }
+
+    body.pagina-inicio .cx-menu.aberto { display: flex; }
+    body.pagina-inicio .cx-menu .cx-sair { margin-left: 0; }
+
+    body.pagina-inicio .conteudo-dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        padding: 22px 16px 36px;
+    }
+
+    body.pagina-inicio .topo-inicio { align-self: auto; }
+
+    body.pagina-inicio .area-mapa .mapa-animado { width: 100%; }
+    body.pagina-inicio .ponto-nome { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.pagina-inicio::after { animation: none; opacity: .6; }
+
+    body.pagina-inicio .trilha-no,
+    body.pagina-inicio .trilha strong,
+    body.pagina-inicio .cx-menu a { transition: none; }
+
+    body.pagina-inicio .topo-inicio .trilha li::before { animation: none; }
+}
+
+
+
+body.pagina-inicio .conteudo-dashboard {
+    --u: 4.5px; /* valor padrão (celular) */
+}
+
+@media (min-width: 1001px) {
+
+    body.pagina-inicio .conteudo-dashboard {
+        --col: clamp(300px, 30vw, 28rem);
+        --gap: clamp(16px, 3vw, 48px);
+        --padx: clamp(16px, 2.4vw, 40px);
+        --padv: clamp(10px, 2vh, 26px);
+
+        /* o maior mapa que cabe na largura E na altura */
+        --mapa-w: min(
+            calc(min(100vw, 1800px) - 2 * var(--padx) - var(--gap) - var(--col)),
+            calc((100dvh - var(--nav-h) - 4px - 2 * var(--padv) - 24px) * 1.7917)
+        );
+        --mapa-h: calc(var(--mapa-w) / 1.7917);
+        --u: calc(var(--mapa-h) / 100);
+
+        grid-template-columns: var(--col) var(--mapa-w);
+        justify-content: center;
+        align-content: center;
+        align-items: center;
+        gap: var(--gap);
+    }
+
+    /* coluna da esquerda = mesma altura do mapa:
+       "Olá" no topo, trilha embaixo */
+    body.pagina-inicio .topo-inicio {
+        align-self: center;
+        height: var(--mapa-h);
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    body.pagina-inicio .area-mapa {
+        width: var(--mapa-w);
+        height: var(--mapa-h);
+    }
+
+    body.pagina-inicio .area-mapa .mapa-animado {
+        width: 100%;
+    }
+}
+
+/* ---------- textos proporcionais ---------- */
+
+body.pagina-inicio .boas-vindas h1 {
+    font-size: clamp(20px, calc(var(--u) * 7.5), 44px);
+}
+
+body.pagina-inicio .boas-vindas h1::after {
+    width: calc(var(--u) * 14);
+    height: clamp(4px, calc(var(--u) * 1.3), 8px);
+    margin-top: calc(var(--u) * 2.4);
+}
+
+body.pagina-inicio .area-trilha h2 {
+    font-size: clamp(10px, calc(var(--u) * 2.9), 16px);
+    margin-bottom: calc(var(--u) * 1.4);
+}
+
+body.pagina-inicio .area-trilha > p {
+    font-size: clamp(10px, calc(var(--u) * 2.5), 13px);
+    margin-bottom: calc(var(--u) * 4);
+}
+
+/* ---------- trilha proporcional ---------- */
+
+body.pagina-inicio .trilha {
+    --no: clamp(20px, calc(var(--u) * 5.6), 36px);
+    --gt: calc(var(--u) * 5.2);
+}
+
+body.pagina-inicio .trilha a {
+    grid-template-columns: var(--no) 1fr;
+    column-gap: calc(var(--u) * 3.6);
+}
+
+body.pagina-inicio .trilha-no {
+    width: var(--no);
+    height: var(--no);
+    border-width: clamp(2px, calc(var(--u) * .7), 4px);
+}
+
+body.pagina-inicio .topo-inicio .trilha li:not(:last-child)::before {
+    left: calc(var(--no) / 2 - 2px);
+    top: calc(var(--no) / 2);
+    bottom: calc(-1 * var(--gt) - var(--no) / 2);
+}
+
+body.pagina-inicio .trilha strong {
+    font-size: clamp(9px, calc(var(--u) * 2.5), 14px);
+    margin: calc(var(--u) * .6) 0 calc(var(--u) * 1.2);
+}
+
+body.pagina-inicio .trilha-desc {
+    font-size: clamp(10px, calc(var(--u) * 2.7), 14px);
+}
+
+/* ---------- pinos do mapa proporcionais ---------- */
+
+body.pagina-inicio .ponto-pino {
+    width: clamp(14px, calc(var(--u) * 4.6), 30px);
+    height: clamp(14px, calc(var(--u) * 4.6), 30px);
+}
+
+body.pagina-inicio .ponto-nome {
+    font-size: clamp(10px, calc(var(--u) * 2.7), 14px);
+    bottom: calc(var(--u) * 7);
+}
+
+/* ---------- celular / tablet: volta ao fluxo normal ---------- */
+
+@media (max-width: 1000px) {
+    body.pagina-inicio .topo-inicio {
+        height: auto;
+        gap: 26px;
+    }
+
+    body.pagina-inicio .area-mapa {
+        width: 100%;
+        height: auto;
+    }
+
+    body.pagina-inicio .trilha { --gt: 28px; }
+}

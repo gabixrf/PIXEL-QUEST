@@ -24,6 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $codigo_inicial = rtrim($_POST["codigo_inicial"] ?? "");
             $codigo_solucao = rtrim($_POST["codigo_solucao"] ?? "");
             $saida = trim($_POST["saida_esperada"] ?? "");
+            $entrada_teste = trim(str_replace(["\r\n", "\r"], "\n", $_POST["entrada_teste"] ?? ""));
             $xp = filter_var($_POST["xp"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 0, "max_range" => 10000]]);
             $ativa = isset($_POST["ativa"]) ? 1 : 0;
 
@@ -47,13 +48,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             // Cria ou atualiza a missão da região
             $conexao->prepare(
-                "INSERT INTO missoes (regiao_id, titulo, descricao, enunciado, codigo_inicial, codigo_solucao, saida_esperada, xp, ativa)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                "INSERT INTO missoes (regiao_id, titulo, descricao, enunciado, codigo_inicial, codigo_solucao, saida_esperada, entrada_teste, xp, ativa)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE titulo = VALUES(titulo), descricao = VALUES(descricao),
                     enunciado = VALUES(enunciado), codigo_inicial = VALUES(codigo_inicial),
                     codigo_solucao = VALUES(codigo_solucao), saida_esperada = VALUES(saida_esperada),
-                    xp = VALUES(xp), ativa = VALUES(ativa)"
-            )->execute([$regiao_id, $titulo, $descricao, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $xp, $ativa]);
+                    entrada_teste = VALUES(entrada_teste), xp = VALUES(xp), ativa = VALUES(ativa)"
+            )->execute([$regiao_id, $titulo, $descricao, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $entrada_teste, $xp, $ativa]);
 
             flash("ok", "Missão salva.");
 
@@ -105,6 +106,7 @@ if ($modo_form) {
             "titulo" => $dados["titulo"] ?? "", "descricao" => $dados["descricao"] ?? "",
             "enunciado" => $dados["enunciado"] ?? "", "codigo_inicial" => $dados["codigo_inicial"] ?? "",
             "codigo_solucao" => $dados["codigo_solucao"] ?? "", "saida_esperada" => $dados["saida_esperada"] ?? "",
+            "entrada_teste" => $dados["entrada_teste"] ?? "",
             "xp" => $dados["xp"] ?? 50, "ativa" => isset($dados["ativa"]) ? 1 : 0,
         ];
     } else {
@@ -112,7 +114,7 @@ if ($modo_form) {
         $st->execute([$editar_regiao]);
         $d = $st->fetch() ?: [
             "titulo" => "", "descricao" => "", "enunciado" => "", "codigo_inicial" => "",
-            "codigo_solucao" => "", "saida_esperada" => "", "xp" => 50, "ativa" => 1,
+            "codigo_solucao" => "", "saida_esperada" => "", "entrada_teste" => "", "xp" => 50, "ativa" => 1,
         ];
     }
 }
@@ -156,6 +158,10 @@ if ($modo_form): ?>
 
         <label>Saída esperada
             <textarea name="saida_esperada" rows="3" class="codigo"><?= h($d["saida_esperada"]) ?></textarea>
+        </label>
+
+        <label>Entrada de teste (opcional)
+            <textarea name="entrada_teste" rows="3" class="codigo"><?= h($d["entrada_teste"] ?? "") ?></textarea>
         </label>
 
         <label>XP da missão

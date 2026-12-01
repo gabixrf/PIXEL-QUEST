@@ -5,7 +5,7 @@
 // É usada por missao.php (a tela) e por monaco/executar.php (a correção),
 // assim o aluno não consegue burlar o bloqueio chamando a correção direto.
 //
-// Regra (a mesma de regioes.php):
+// Regra:
 //  - a região só abre se a anterior estiver 100% concluída;
 //  - a missão só abre quando todas as atividades (exercícios + questões)
 //    das aulas publicadas da região estiverem concluídas.
@@ -30,6 +30,7 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
 
     $totais = [];
     $feitos = [];
+
     foreach ($st->fetchAll() as $a) {
         $rid = (int) $a["regiao_id"];
         $totais[$rid] = ($totais[$rid] ?? 0) + (int) $a["total"];
@@ -64,10 +65,10 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
     }
 
     if ($alvo === null) {
-        return null; // região inexistente ou inativa
+        return null;
     }
 
-    // Missão ativa da região (a mais recente, como em regiao.php)
+    // Missão ativa da região (a mais recente)
     $st = $conexao->prepare(
         "SELECT * FROM missoes WHERE regiao_id = ? AND ativa = 1 ORDER BY id DESC LIMIT 1"
     );
@@ -83,6 +84,7 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
         );
         $st->execute([$uid, (int) $missao["id"]]);
         $p = $st->fetch();
+
         if ($p) {
             $concluida = (int) $p["concluido"] === 1;
             $tentativas = (int) $p["tentativas"];
@@ -93,9 +95,16 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
     $alvo["proxima"] = $proxima;
     $alvo["concluida"] = $concluida;
     $alvo["tentativas"] = $tentativas;
+
+    // LIBERAÇÃO TEMPORÁRIA PARA TESTES
+    $teste_missao = ($regiao_id === 1);
+
     $alvo["liberada"] = $missao !== null
         && !$alvo["regiao_bloqueada"]
-        && $alvo["feitos"] >= $alvo["total"];
+        && (
+            $teste_missao
+            || $alvo["feitos"] >= $alvo["total"]
+        );
 
     return $alvo;
 }

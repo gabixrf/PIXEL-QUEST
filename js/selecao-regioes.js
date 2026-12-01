@@ -780,7 +780,7 @@ function povoarFloresta(ilha) {
 function povoarMontanhas(ilha) {
     const r = ilha.r, s = ilha.seed, C = ilha.C;
     [[-2.3, -1.05, 2.5, 1.15], [-1.0, -1.55, 3.0, 1.35], [.35, -1.25, 2.3, 1.05],
-     [1.5, -1.65, 3.1, 1.45], [2.55, -.85, 2.0, .95], [-.2, -2.0, 1.9, .9]].forEach(([x, z, h, rd], i) => {
+    [1.5, -1.65, 3.1, 1.45], [2.55, -.85, 2.0, .95], [-.2, -2.0, 1.9, .9]].forEach(([x, z, h, rd], i) => {
         const m = malha(geoMontanha(h, rd, s + i * 5), matVC(), x, ilha.h(x, z) - .12, z);
         m.rotation.y = i;
         ilha.raiz.add(m);
@@ -914,8 +914,8 @@ function povoarCavernas(ilha) {
     entradaCaverna(ilha, 2.2, -.95, -.35, .8, cor("#1b3a80"), cor("#456fc0"));
 
     [[-1.75, -.1, "ciano", 4, 1.1], [-.55, -.05, "roxo", 3, .9], [.4, -.9, "roxo", 5, 1.2],
-     [2.3, .5, "ciano", 4, 1], [1.3, .45, "roxo", 3, .8], [-1.7, .9, "roxo", 3, .9],
-     [-.3, .9, "ciano", 4, .9], [.9, 1.5, "ciano", 3, .8]].forEach(c => aglomerado(ilha, ...c));
+    [2.3, .5, "ciano", 4, 1], [1.3, .45, "roxo", 3, .8], [-1.7, .9, "roxo", 3, .9],
+    [-.3, .9, "ciano", 4, .9], [.9, 1.5, "ciano", 3, .8]].forEach(c => aglomerado(ilha, ...c));
 
     [[0xa23bff, 7, -1.15, 1.0, .6], [0x2fc8ff, 6, 2.3, .9, .5], [0xa23bff, 6, .4, .9, -.9]].forEach(([c, i, x, y, z]) => {
         const l = new THREE.PointLight(c, i, 5, 2);

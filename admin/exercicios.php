@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $codigo_inicial = rtrim($_POST["codigo_inicial"] ?? "");
             $codigo_solucao = rtrim($_POST["codigo_solucao"] ?? "");
             $saida = trim($_POST["saida_esperada"] ?? "");
+            $entrada_teste = trim(str_replace(["\r\n", "\r"], "\n", $_POST["entrada_teste"] ?? ""));
             $xp = filter_var($_POST["xp"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 0, "max_range" => 10000]]);
             $ativo = isset($_POST["ativo"]) ? 1 : 0;
 
@@ -38,12 +39,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($xp === false) {
                 throw new InvalidArgumentException("O XP precisa ser um número entre 0 e 10000.");
             }
+            if (mb_strlen($entrada_teste) > 2000) {
+                throw new InvalidArgumentException("A entrada de teste pode ter no máximo 2000 caracteres.");
+            }
 
             if ($id) {
                 $conexao->prepare(
                     "UPDATE exercicios SET titulo = ?, enunciado = ?, codigo_inicial = ?, codigo_solucao = ?,
-                            saida_esperada = ?, xp = ?, ativo = ? WHERE id = ?"
-                )->execute([$titulo, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $xp, $ativo, $id]);
+                            saida_esperada = ?, entrada_teste = ?, xp = ?, ativo = ? WHERE id = ?"
+                )->execute([$titulo, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $entrada_teste, $xp, $ativo, $id]);
 
                 flash("ok", "Exercício atualizado.");
 
@@ -61,9 +65,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $ordem = (int) $st->fetchColumn();
 
                 $conexao->prepare(
-                    "INSERT INTO exercicios (aula_id, titulo, enunciado, codigo_inicial, codigo_solucao, saida_esperada, ordem, xp, ativo)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-                )->execute([$aula_id, $titulo, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $ordem, $xp, $ativo]);
+                    "INSERT INTO exercicios (aula_id, titulo, enunciado, codigo_inicial, codigo_solucao, saida_esperada, entrada_teste, ordem, xp, ativo)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                )->execute([$aula_id, $titulo, $enunciado, $codigo_inicial, $codigo_solucao, $saida, $entrada_teste, $ordem, $xp, $ativo]);
 
                 flash("ok", "Exercício criado.");
                 redirecionar("exercicios.php?aula=$aula_id");
@@ -109,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $d = [
     "titulo" => "", "enunciado" => "", "codigo_inicial" => "", "codigo_solucao" => "",
-    "saida_esperada" => "", "xp" => 10, "ativo" => 1, "aula_id" => $filtro,
+    "saida_esperada" => "", "entrada_teste" => "", "xp" => 10, "ativo" => 1, "aula_id" => $filtro,
 ];
 $modo_form = $dados !== null || isset($_GET["novo"]) || isset($_GET["editar"]);
 
@@ -120,6 +124,7 @@ if ($dados !== null) {
         "codigo_inicial" => $dados["codigo_inicial"] ?? "",
         "codigo_solucao" => $dados["codigo_solucao"] ?? "",
         "saida_esperada" => $dados["saida_esperada"] ?? "",
+        "entrada_teste" => $dados["entrada_teste"] ?? "",
         "xp" => $dados["xp"] ?? 10,
         "ativo" => isset($dados["ativo"]) ? 1 : 0,
         "aula_id" => (int) ($dados["aula_id"] ?? 0),
@@ -196,6 +201,11 @@ if ($modo_form): ?>
             <textarea name="saida_esperada" rows="3" class="codigo" required><?= h($d["saida_esperada"]) ?></textarea>
         </label>
         <p class="dica">O texto exato que o programa do aluno deve imprimir. Espaços no fim das linhas são ignorados na correção.</p>
+
+        <label>Entrada de teste (opcional)
+            <textarea name="entrada_teste" rows="3" class="codigo"><?= h($d["entrada_teste"] ?? "") ?></textarea>
+        </label>
+        <p class="dica">O que o sistema "digita" no teclado quando o código chamar input(). Uma resposta por linha, na ordem em que os input() são executados. Deixe vazio se o exercício não usa input().</p>
 
         <label>XP ao acertar pela primeira vez
             <input type="number" name="xp" min="0" max="10000" value="<?= h($d["xp"]) ?>" required>

@@ -277,6 +277,66 @@ body.pagina-dashboard {
 }
 
 
+/* ---- Conteúdo formatado (títulos, listas e código) ---- */
+
+.pq-conteudo>*:first-child {
+    margin-top: 0;
+}
+
+.pq-conteudo p {
+    margin: 0 0 14px;
+}
+
+.pq-conteudo-titulo {
+    margin: 30px 0 12px;
+    color: #ffffff;
+    font-size: 1.35rem;
+    line-height: 1.4;
+}
+
+.pq-conteudo-subtitulo {
+    margin: 28px 0 10px;
+    padding-left: 12px;
+    border-left: 4px solid var(--pq-ouro);
+    color: var(--pq-ouro);
+    font-size: .95rem;
+    letter-spacing: .06em;
+    line-height: 1.5;
+}
+
+.pq-conteudo ul {
+    margin: 0 0 14px;
+    padding-left: 22px;
+}
+
+.pq-conteudo li {
+    margin-bottom: 6px;
+}
+
+.pq-conteudo strong {
+    color: #ffffff;
+}
+
+.pq-codigo {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid var(--pq-borda);
+    border-left: 4px solid var(--pq-roxo-claro);
+    border-radius: 8px;
+    background: #08111f;
+    color: #e6edf7;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.pq-codigo code {
+    font: inherit;
+    white-space: pre;
+}
+
+
 /* =========================================================
    QUESTÕES
    Padrão (sem teoria): grade que aproveita a largura toda.

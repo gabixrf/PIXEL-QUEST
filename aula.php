@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . "/conexao.php";
+require_once __DIR__ . "/includes/conteudo.php";
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
     exit;
@@ -52,7 +53,7 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
         </header>
         <?php if (trim((string)$aula["conteudo"]) !== ""): ?><section class="pq-bloco pq-teoria">
                 <h2>Conteúdo da aula</h2>
-                <div class="pq-conteudo"><?= nl2br(htmlspecialchars($aula["conteudo"], ENT_QUOTES, "UTF-8")) ?></div>
+                <div class="pq-conteudo"><?= pq_renderizar_conteudo((string)$aula["conteudo"]) ?></div>
             </section><?php endif; ?>
         <?php if ($questoes): ?><section class="pq-bloco">
                 <div class="pq-bloco-titulo">
