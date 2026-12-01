@@ -160,131 +160,9 @@ if ($modo_form): ?>
             <textarea name="resumo" rows="2"><?= h($d["resumo"]) ?></textarea>
         </label>
 
-        <CodeBlock language="html" editable>
-            <label>Conteúdo da aula>
-
-
-                <div class="markdown-ferramentas" aria-label="Ferramentas de formatação">
-
-                    <button type="button" class="btn btn-peq btn-sec" data-md="bold">
-                        <strong>B</strong> Negrito
-                    </button>
-
-                    <button type="button" class="btn btn-peq btn-sec" data-md="italic">
-                        <em>I</em> Itálico
-                    </button>
-
-                    <button type="button" class="btn btn-peq btn-sec" data-md="heading">
-                        Título
-                    </button>
-
-                    <button type="button" class="btn btn-peq btn-sec" data-md="list">
-                        Lista
-                    </button>
-
-                    <button type="button" class="btn btn-peq btn-sec" data-md="code">
-                        Código
-                    </button>
-
-                </div>
-
-                <textarea id="conteudo-aula" name="conteudo" rows="16"><?= h($d["conteudo"]) ?></textarea>
-
-            </label>
-
-
-            <p class="dica">
-                Selecione um trecho e utilize os botões para formatar.
-                Você também pode escrever Markdown diretamente.
-            </p>
-
-
-            <div class="markdown-ajuda">
-
-
-                <strong>Guia rápido:</strong>
-
-                <code>negrito</code> ·
-                <code>itálico</code> ·
-                <code># Título</code> ·
-                <code>## Subtítulo</code> ·
-                <code>- item</code> ·
-                <code>código</code>
-
-            </div>
-
-
-            <script>
-                (() => {
-
-                    const campo = document.getElementById('conteudo-aula');
-
-                    if (!campo) return;
-
-                    document.querySelectorAll('[data-md]').forEach(botao => {
-
-                        botao.addEventListener('click', () => {
-
-                            const tipo = botao.dataset.md;
-
-                            const inicio = campo.selectionStart;
-                            const fim = campo.selectionEnd;
-
-                            const selecionado = campo.value.slice(inicio, fim);
-
-                            let antes = '';
-                            let depois = '';
-                            let texto = selecionado;
-
-                            if (tipo === 'bold') {
-                                antes = '**';
-                                depois = '**';
-                                texto ||= 'texto em negrito';
-                            }
-
-                            if (tipo === 'italic') {
-                                antes = '*';
-                                depois = '*';
-                                texto ||= 'texto em itálico';
-                            }
-
-                            if (tipo === 'code') {
-                                antes = '`';
-                            depois = '`';
-                                texto ||= 'código';
-                            }
-
-                            if (tipo === 'heading') {
-                                antes = '## ';
-                                texto ||= 'Título da seção';
-                            }
-
-                            if (tipo === 'list') {
-                                texto = (selecionado || 'Primeiro item')
-                                    .split('\n')
-                                    .map(l => '- ' + l)
-                                    .join('\n');
-                            }
-
-                            campo.setRangeText(
-                                antes + texto + depois,
-                                inicio,
-                                fim,
-                                'select'
-                            );
-
-                            campo.focus();
-
-                        });
-
-                    });
-
-                })();
-            </script>
-
-
-        </CodeBlock>
-        
+        <label>Conteúdo da aula
+            <textarea name="conteudo" rows="16"><?= h($d["conteudo"]) ?></textarea>
+        </label>
         <p class="dica">Texto simples: as quebras de linha são mantidas na página do aluno. HTML não é interpretado.</p>
 
         <label class="check">
@@ -349,12 +227,9 @@ if ($modo_form): ?>
                             </td>
                             <td><a href="exercicios.php?aula=<?= (int) $a["id"] ?>"><?= (int) $a["n_ex"] ?></a></td>
                             <td><a href="questoes.php?aula=<?= (int) $a["id"] ?>"><?= (int) $a["n_q"] ?></a></td>
-                            <td><span
-                                    class="badge <?= $a["publicada"] ? "ok" : "off" ?>"><?= $a["publicada"] ? "Publicada" : "Rascunho" ?></span>
-                            </td>
+                            <td><span class="badge <?= $a["publicada"] ? "ok" : "off" ?>"><?= $a["publicada"] ? "Publicada" : "Rascunho" ?></span></td>
                             <td class="acoes">
-                                <a class="btn btn-peq btn-sec"
-                                    href="<?= h($base . ($filtro ? "&" : "?")) ?>editar=<?= (int) $a["id"] ?>">Editar</a>
+                                <a class="btn btn-peq btn-sec" href="<?= h($base . ($filtro ? "&" : "?")) ?>editar=<?= (int) $a["id"] ?>">Editar</a>
                                 <?php botao_post("alternar", (int) $a["id"], $a["publicada"] ? "Despublicar" : "Publicar"); ?>
                                 <?php botao_post(
                                     "excluir",
