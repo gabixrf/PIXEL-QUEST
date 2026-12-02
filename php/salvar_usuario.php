@@ -2,7 +2,7 @@
 
 session_start();
 
-require_once "conexao.php";
+require_once __DIR__ . "/../includes/conexao.php";
 
 // Volta para o cadastro mostrando a mensagem no cartão (sem apagar o que a pessoa digitou)
 function voltar_com_erro(string $mensagem): void
@@ -13,13 +13,13 @@ function voltar_com_erro(string $mensagem): void
         "usuario" => trim($_POST["usuario"] ?? ""),
         "email" => trim($_POST["email"] ?? ""),
     ];
-    header("Location: cadastro_usuario.php");
+    header("Location: ../cadastro_usuario.php");
     exit;
 }
 
 // Verifica se o formulário foi enviado pelo método POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: cadastro_usuario.php");
+    header("Location: ../cadastro_usuario.php");
     exit;
 }
 
@@ -94,7 +94,7 @@ try {
     $_SESSION["tipo"] = "aluno";
 
     // Redireciona para o painel
-    header("Location: dashboard.php");
+    header("Location: ../dashboard.php");
     exit;
 
 } catch (PDOException $erro) {

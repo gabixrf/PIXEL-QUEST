@@ -2,20 +2,20 @@
 
 session_start();
 
-require_once "conexao.php";
+require_once __DIR__ . "/../includes/conexao.php";
 
 // Volta para a tela de login mostrando a mensagem no cartão
 function voltar_com_erro(string $mensagem): void
 {
     $_SESSION["auth_erro"] = $mensagem;
     $_SESSION["auth_antigos"] = ["usuario" => trim($_POST["usuario"] ?? "")];
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit;
 }
 
 // Verifica se o formulário foi enviado pelo método POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit;
 }
 
@@ -52,9 +52,9 @@ if ($dados_usuario && password_verify($senha, $dados_usuario["senha"])) {
 
     // Administrador vai para o painel de administração
     if ($dados_usuario["tipo"] === "admin") {
-        header("Location: admin/index.php");
+        header("Location: ../admin/index.php");
     } else {
-        header("Location: dashboard.php");
+        header("Location: ../dashboard.php");
     }
     exit;
 

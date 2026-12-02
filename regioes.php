@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once "conexao.php";
+require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/missao_status.php";
 
 if (!isset($_SESSION["usuario_id"])) {
@@ -9,6 +9,7 @@ if (!isset($_SESSION["usuario_id"])) {
 }
 
 $uid = (int) $_SESSION["usuario_id"];
+$eh_admin = ($_SESSION["tipo"] ?? "") === "admin";
 
 // Versão do arquivo: força o navegador a atualizar CSS e JS quando forem modificados
 function versao_arquivo(string $caminho): int
@@ -116,7 +117,7 @@ foreach ($lista as $r) {
     $feitos = array_sum(array_column($as, "feitos"));
 
     // Regra de desbloqueio: é necessário concluir a região anterior
-    $bloqueada = !$anterior_ok;
+    $bloqueada = !$anterior_ok && !$eh_admin;
 
     $completa = !$bloqueada
         && $total > 0

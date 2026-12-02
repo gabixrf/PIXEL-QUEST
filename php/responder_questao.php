@@ -1,7 +1,7 @@
 <?php
 session_start();
-require_once __DIR__ . "/conexao.php";
-require_once __DIR__ . "/includes/gamificacao.php";
+require_once __DIR__ . "/../includes/conexao.php";
+require_once __DIR__ . "/../includes/gamificacao.php";
 header("Content-Type: application/json; charset=utf-8");
 function resposta_json(array $dados, int $status = 200): void
 {

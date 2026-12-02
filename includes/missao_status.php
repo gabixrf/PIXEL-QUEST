@@ -37,6 +37,9 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
         $feitos[$rid] = ($feitos[$rid] ?? 0) + (int) $a["feitos"];
     }
 
+    // Admin enxerga todas as regiões desbloqueadas
+    $eh_admin = ($_SESSION["tipo"] ?? "") === "admin";
+
     // Percorre as regiões em ordem, como regioes.php
     $anterior_ok = true;
     $alvo = null;
@@ -47,7 +50,7 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
         $total = $totais[$rid] ?? 0;
         $ok = $feitos[$rid] ?? 0;
 
-        $bloqueada = !$anterior_ok;
+        $bloqueada = !$anterior_ok && !$eh_admin;
         $completa = !$bloqueada && $total > 0 && $ok >= $total;
 
         if ($rid === $regiao_id) {

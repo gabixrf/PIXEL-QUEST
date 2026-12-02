@@ -4,7 +4,7 @@
 // A correção é feita por monaco/executar.php (agora aceita missao_id).
 
 session_start();
-require_once __DIR__ . "/conexao.php";
+require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/missao_status.php";
 
 if (!isset($_SESSION["usuario_id"])) {
@@ -114,7 +114,7 @@ $rotulo_estado = ["trancada" => "Trancada", "preparo" => "Em preparação", "abe
 
     <header class="cabecalho-dashboard">
         <h2>PIXEL QUEST</h2>
-        <nav><a href="dashboard.php">Início</a><a href="regioes.php">Regiões</a><a href="logout.php">Sair</a></nav>
+        <nav><a href="dashboard.php">Início</a><a href="regioes.php">Regiões</a><a href="php/logout.php">Sair</a></nav>
     </header>
 
     <main class="ms estado-<?= e($estado) ?>" id="ms-app"

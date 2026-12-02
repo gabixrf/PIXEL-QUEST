@@ -3,7 +3,7 @@
 
 $cadastro = ($modo ?? "login") === "cadastro";
 
-// Mensagem de erro e valores digitados (vindos de autenticar.php / salvar_usuario.php)
+// Mensagem de erro e valores digitados (vindos de php/autenticar.php / php/salvar_usuario.php)
 $erro = $_SESSION["auth_erro"] ?? "";
 $antigos = $_SESSION["auth_antigos"] ?? [];
 unset($_SESSION["auth_erro"], $_SESSION["auth_antigos"]);
@@ -34,7 +34,7 @@ $i_lock = $svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11
     <!-- FORMULÁRIO: ENTRAR -->
     <section class="form-box login" id="boxLogin" <?= $cadastro ? 'inert aria-hidden="true"' : "" ?>>
 
-        <form action="autenticar.php" method="POST">
+        <form action="php/autenticar.php" method="POST">
 
             <p class="subtitulo">SUA AVENTURA CONTINUA</p>
             <h1>ENTRAR</h1>
@@ -69,7 +69,7 @@ $i_lock = $svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11
     <!-- FORMULÁRIO: CRIAR CONTA -->
     <section class="form-box cadastro" id="boxCadastro" <?= !$cadastro ? 'inert aria-hidden="true"' : "" ?>>
 
-        <form action="salvar_usuario.php" method="POST">
+        <form action="php/salvar_usuario.php" method="POST">
 
             <p class="subtitulo">SUA JORNADA COMEÇA AQUI</p>
             <h1>CRIAR CONTA</h1>

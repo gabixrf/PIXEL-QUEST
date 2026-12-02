@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . "/conexao.php";
+require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/conteudo.php";
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
@@ -43,10 +43,10 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
 <body class="pagina-dashboard">
     <header class="cabecalho-dashboard">
         <h2>PIXEL QUEST</h2>
-        <nav><a href="dashboard.php">Início</a><a href="regioes.php">Regiões</a><a href="logout.php">Sair</a></nav>
+        <nav><a href="dashboard.php">Início</a><a href="regioes.php">Regiões</a><a href="php/logout.php">Sair</a></nav>
     </header>
     <main class="pq-aula">
-        <div class="pq-caminho"><a href="aulas.php?id=<?= (int)$aula["regiao_id"] ?>">← <?= htmlspecialchars($aula["nome_regiao"], ENT_QUOTES, "UTF-8") ?></a><span><?= $unidades ? "$feitas de $unidades atividades concluídas" : "Aula em preparação" ?></span></div>
+        <div class="pq-caminho"><a href="regiao.php?id=<?= (int)$aula["regiao_id"] ?>">← <?= htmlspecialchars($aula["nome_regiao"], ENT_QUOTES, "UTF-8") ?></a><span><?= $unidades ? "$feitas de $unidades atividades concluídas" : "Aula em preparação" ?></span></div>
         <header class="pq-aula-cabecalho">
             <p><?= htmlspecialchars($aula["nome_regiao"], ENT_QUOTES, "UTF-8") ?></p>
             <h1><?= htmlspecialchars($aula["titulo"], ENT_QUOTES, "UTF-8") ?></h1><?php if (trim((string)$aula["resumo"]) !== ""): ?><p><?= htmlspecialchars($aula["resumo"], ENT_QUOTES, "UTF-8") ?></p><?php endif; ?>
@@ -105,7 +105,7 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
             btn.disabled = true;
             feedback.textContent = 'Corrigindo...';
             try {
-                const r = await fetch('responder_questao.php', {
+                const r = await fetch('php/responder_questao.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

@@ -3,7 +3,7 @@
 // Incluído no topo de TODA página do admin: login, permissão, CSRF e layout.
 
 session_start();
-require_once __DIR__ . "/../conexao.php";
+require_once __DIR__ . "/../includes/conexao.php";
 
 // 1) Precisa estar logado
 if (!isset($_SESSION["usuario_id"])) {
@@ -177,7 +177,7 @@ function admin_topo(string $titulo, string $ativo = ""): void
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?= h($titulo) ?> | Admin PIXEL QUEST</title>
-        <link rel="stylesheet" href="../css/admin.css">
+        <link rel="stylesheet" href="../css/admin.css?v=<?= filemtime(__DIR__ . "/../css/admin.css") ?>">
     </head>
 
     <body class="admin">
@@ -193,7 +193,7 @@ function admin_topo(string $titulo, string $ativo = ""): void
 
             <nav class="admin-conta">
                 <a href="../dashboard.php">Ver o site</a>
-                <a href="../logout.php">Sair</a>
+                <a href="../php/logout.php">Sair</a>
             </nav>
         </header>
 

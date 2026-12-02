@@ -1,7 +1,9 @@
 <?php
 session_start();
-require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/gamificacao.php';
+require_once __DIR__ . '/includes/pq_icones.php';
+require_once __DIR__ . '/includes/pq_nav.php';
 
 if (!isset($_SESSION['usuario_id'])) {
     header('Location: login.php');
@@ -14,26 +16,26 @@ $conquistas = lista_conquistas($conexao, $uid);
 $total = count($conquistas);
 $desbloqueadas = count(array_filter($conquistas, static fn($c) => (int) $c['desbloqueada'] === 1));
 $pct = $total > 0 ? (int) floor($desbloqueadas * 100 / $total) : 0;
+$faltam = $total - $desbloqueadas;
 
 function conquistas_e($valor): string
 {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-function icone_conquista(string $criterio): string
-{
-    return match ($criterio) {
-        'primeiro_exercicio' => '▤',
-        'aula_completa' => '✦',
-        'primeira_missao' => '⚑',
-        'todas_regioes' => '♛',
-        default => '◆',
-    };
-}
-
 function conquista_recente(?string $data): bool
 {
     return $data !== null && strtotime($data) !== false && strtotime($data) >= time() - 3 * 86400;
+}
+
+if ($total === 0) {
+    $mensagem = 'As conquistas ainda não foram cadastradas no jogo.';
+} elseif ($faltam === 0) {
+    $mensagem = 'Coleção completa. Você desbloqueou todas as medalhas.';
+} elseif ($desbloqueadas === 0) {
+    $mensagem = 'Sua vitrine está vazia. Resolva um exercício para ganhar a primeira medalha.';
+} else {
+    $mensagem = 'Faltam ' . $faltam . ($faltam === 1 ? ' medalha' : ' medalhas') . ' para completar a coleção.';
 }
 ?>
 <!DOCTYPE html>
@@ -48,62 +50,86 @@ function conquista_recente(?string $data): bool
 </head>
 
 <body class="pagina-dashboard pagina-perfil">
-    <header class="cabecalho-dashboard">
-        <h2>PIXEL QUEST</h2>
-        <nav>
-            <?php if (($_SESSION['tipo'] ?? '') === 'admin'): ?><a href="admin/index.php">Admin</a><?php endif; ?>
-            <a href="dashboard.php">Início</a>
-            <a href="regioes.php">Regiões</a>
-            <a href="perfil.php">Perfil</a>
-            <a href="conquistas.php" class="ativo" aria-current="page">Conquistas</a>
-            <a href="logout.php">Sair</a>
-        </nav>
-    </header>
-    <main class="pf-conteudo">
-        <section class="cq-cabecalho">
-            <div>
-                <p class="pf-etiqueta">SALÃO DE TROFÉUS</p>
-                <h1>Conquistas</h1>
-                <p>Complete aulas, exercícios e missões para registrar suas vitórias.</p>
+  <?php pq_nav('conquistas'); ?>
+
+    <main class="pq-pagina">
+
+        <section class="pq-hero pq-hero-cq" aria-labelledby="pq-cq">
+            <div class="pq-hero-cq-texto">
+                <h1 id="pq-cq">Conquistas</h1>
+                <p class="pq-mensagem"><?= conquistas_e($mensagem) ?></p>
+                <p class="pq-dica">Conclua exercícios, aulas e missões para ganhar medalhas.</p>
+                <a class="pq-botao claro" href="perfil.php">Voltar ao perfil</a>
             </div>
-            <div class="cq-resumo">
-                <strong><?= $desbloqueadas ?><span>/<?= $total ?></span></strong><small>desbloqueadas</small>
-                <div class="pf-barra" role="progressbar" aria-label="Conquistas desbloqueadas" aria-valuemin="0"
-                    aria-valuemax="100" aria-valuenow="<?= $pct ?>"><span style="width: <?= $pct ?>%"></span></div>
+
+            <div class="pq-xp pq-placar">
+                <strong class="pq-placar-num"><?= $desbloqueadas ?><i>/<?= $total ?></i></strong>
+                <div class="pq-barra pq-barra-xp" style="--n: <?= max(1, $total) ?>; --v: <?= $pct ?>%"
+                    role="progressbar" aria-label="Conquistas desbloqueadas" aria-valuemin="0" aria-valuemax="100"
+                    aria-valuenow="<?= $pct ?>"><span></span></div>
+                <p class="pq-xp-nota"><?= $pct ?>% da coleção</p>
             </div>
         </section>
 
         <?php if ($novas): ?>
-            <p class="cq-aviso">Nova conquista desbloqueada: <?= conquistas_e(implode(', ', $novas)) ?>!</p>
+            <p class="pq-aviso" role="status">
+                <?= pq_icone('estrela') ?>
+                <span>Nova conquista: <b><?= conquistas_e(implode(', ', $novas)) ?></b></span>
+            </p>
         <?php endif; ?>
 
         <?php if (!$conquistas): ?>
-            <p class="cq-vazio">Ainda não há conquistas cadastradas no jogo.</p>
+            <p class="pq-vazio">Ainda não há conquistas cadastradas no jogo.</p>
         <?php else: ?>
-            <section class="cq-grade" aria-label="Lista de conquistas">
-                <?php foreach ($conquistas as $conquista):
-                    $ok = (int) $conquista['desbloqueada'] === 1;
-                    $data = $conquista['desbloqueada_em'];
+            <div class="pq-filtros" role="group" aria-label="Filtrar conquistas">
+                <button type="button" class="pq-filtro" data-filtro="todas" aria-pressed="true">Todas <b><?= $total ?></b></button>
+                <button type="button" class="pq-filtro" data-filtro="ok" aria-pressed="false">Desbloqueadas <b><?= $desbloqueadas ?></b></button>
+                <button type="button" class="pq-filtro" data-filtro="off" aria-pressed="false">Bloqueadas <b><?= $faltam ?></b></button>
+            </div>
+
+            <section class="pq-vitrine-grade" aria-label="Lista de conquistas">
+                <?php foreach ($conquistas as $c):
+                    $ok = (int) $c['desbloqueada'] === 1;
+                    $data = $c['desbloqueada_em'];
+                    $dataFmt = ($ok && $data && strtotime($data) !== false) ? date('d/m/Y', strtotime($data)) : null;
                     ?>
-                    <article class="cq-card <?= $ok ? 'desbloqueada' : 'bloqueada' ?>">
-                        <?php if ($ok && conquista_recente($data)): ?><span class="cq-nova">NOVA!</span><?php endif; ?>
-                        <div class="cq-icone" aria-hidden="true">
-                            <?= conquistas_e(icone_conquista((string) $conquista['criterio'])) ?></div>
-                        <div class="cq-info">
-                            <h2><?= conquistas_e($conquista['nome']) ?></h2>
-                            <p><?= conquistas_e($conquista['descricao']) ?></p>
+                    <article class="pq-conq <?= $ok ? 'ok' : 'off' ?>" data-estado="<?= $ok ? 'ok' : 'off' ?>">
+                        <?php if ($ok && conquista_recente($data)): ?><span class="pq-nova">Nova</span><?php endif; ?>
+                        <div class="pq-pedestal">
+                            <div class="pq-medalha enorme<?= $ok ? '' : ' off' ?>"><?= icone_conquista((string) $c['criterio']) ?></div>
+                            <?php if (!$ok): ?><span class="pq-cadeado"><?= pq_icone('cadeado') ?></span><?php endif; ?>
                         </div>
-                        <?php if ($ok): ?>
-                            <span class="cq-status ok">✓ Desbloqueada em <?= conquistas_e(date('d/m/Y', strtotime($data))) ?></span>
-                        <?php else: ?>
-                            <span class="cq-status">▣ Ainda bloqueada</span>
-                        <?php endif; ?>
+                        <h2><?= conquistas_e($c['nome']) ?></h2>
+                        <p><?= conquistas_e($c['descricao']) ?></p>
+                        <em><?= $ok ? 'Desbloqueada' . ($dataFmt ? ' em ' . conquistas_e($dataFmt) : '') : 'Bloqueada' ?></em>
                     </article>
                 <?php endforeach; ?>
             </section>
+
+            <p class="pq-vazio" id="pq-filtro-vazio" hidden>Nenhuma conquista nesta categoria ainda.</p>
         <?php endif; ?>
-        <a class="pf-voltar" href="perfil.php">← Voltar ao perfil</a>
     </main>
+
+    <script>
+        (function () {
+            var botoes = document.querySelectorAll('.pq-filtro');
+            var cartas = document.querySelectorAll('.pq-conq');
+            var vazio = document.getElementById('pq-filtro-vazio');
+            if (!botoes.length) return;
+            botoes.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var f = b.getAttribute('data-filtro'), n = 0;
+                    botoes.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+                    cartas.forEach(function (c) {
+                        var mostrar = f === 'todas' || c.getAttribute('data-estado') === f;
+                        c.hidden = !mostrar;
+                        if (mostrar) n++;
+                    });
+                    if (vazio) vazio.hidden = n > 0;
+                });
+            });
+        })();
+    </script>
 </body>
 
 </html>

@@ -45,14 +45,3 @@ CREATE TABLE IF NOT EXISTS progresso_questoes (
     CONSTRAINT fk_progresso_questao_questao FOREIGN KEY (questao_id) REFERENCES questoes(id)
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
--- PIXEL QUEST: suporte a entrada de teste (stdin) para exercícios que usam input().
--- Execute este arquivo UMA vez no banco pixel-quest pelo phpMyAdmin.
--- Cada linha da entrada de teste é entregue a um input() do código do aluno.
-
-ALTER TABLE exercicios
-    ADD COLUMN entrada_teste TEXT NULL AFTER saida_esperada;
-
-ALTER TABLE missoes
-    ADD COLUMN entrada_teste TEXT NULL AFTER saida_esperada;

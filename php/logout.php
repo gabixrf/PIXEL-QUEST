@@ -10,7 +10,7 @@ session_unset();
 session_destroy();
 
 // Volta para a página inicial
-header("Location: index.php");
+header("Location: ../index.php");
 exit;
 
 ?>

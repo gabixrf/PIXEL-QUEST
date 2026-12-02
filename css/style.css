@@ -3415,3 +3415,79 @@ body.pagina-inicio .ponto-nome {
 
     body.pagina-inicio .trilha { --gt: 28px; }
 }
+
+
+/* =====================================================
+   DASHBOARD - AJUSTE: trilha de aprendizado cortada
+   Antes: a coluna da esquerda tinha altura fixa (= altura do mapa)
+   e a página não rolava, então o último item da trilha
+   ("Cavernas da Repetição") ficava para fora da tela.
+   Agora: textos mais compactos + a coluna cresce se precisar
+   + a página rola em vez de cortar. Só vale em telas > 1000px;
+   celular e tablet continuam como estavam.
+===================================================== */
+
+@media (min-width: 1001px) {
+
+    /* a página pode rolar se o conteúdo for maior que a tela */
+    body.pagina-inicio {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    /* menu fixo no topo mesmo rolando */
+    body.pagina-inicio .cx-nav {
+        position: sticky;
+        top: 0;
+    }
+
+    body.pagina-inicio .conteudo-dashboard {
+        flex: 1 0 auto;
+        padding-bottom: clamp(16px, 3vh, 32px);
+    }
+
+    /* coluna da esquerda: no mínimo a altura do mapa, mas cresce se precisar */
+    body.pagina-inicio .topo-inicio {
+        height: auto;
+        min-height: var(--mapa-h);
+        gap: calc(var(--u) * 4);
+        justify-content: space-between;
+    }
+
+    /* saudação mais compacta */
+    body.pagina-inicio .boas-vindas h1 {
+        font-size: clamp(18px, calc(var(--u) * 6), 38px);
+    }
+
+    body.pagina-inicio .boas-vindas h1::after {
+        margin-top: calc(var(--u) * 1.8);
+    }
+
+    body.pagina-inicio .boas-vindas p:not(.subtitulo) {
+        line-height: 1.6;
+        margin: calc(var(--u) * 1.6) 0 0;
+    }
+
+    /* trilha mais compacta */
+    body.pagina-inicio .area-trilha > p {
+        margin-bottom: calc(var(--u) * 3);
+    }
+
+    body.pagina-inicio .trilha {
+        --gt: calc(var(--u) * 3.6);
+    }
+
+    body.pagina-inicio .trilha-desc {
+        line-height: 1.5;
+    }
+}
+
+/* telas baixas (notebooks): esconde só o texto de apoio, nunca as regiões */
+@media (min-width: 1001px) and (max-height: 760px) {
+    body.pagina-inicio .area-trilha > p {
+        display: none;
+    }
+}   

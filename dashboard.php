@@ -123,7 +123,7 @@ $regioes = [
                 </a>
             <?php endif; ?>
 
-            <a href="logout.php" class="cx-sair">
+            <a href="php/logout.php" class="cx-sair">
                 <svg class="cx-ico" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M2 2h7v2H4v8h5v2H2zM10 5h2v1h1v1h1v2h-1v1h-1v1h-2V9H6V7h4z" />
                 </svg>

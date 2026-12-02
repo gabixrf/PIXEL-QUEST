@@ -1,7 +1,6 @@
-
 <?php
 session_start();
-require_once "conexao.php";
+require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/missao_status.php";
 
 if (!isset($_SESSION["usuario_id"])) {
@@ -10,6 +9,7 @@ if (!isset($_SESSION["usuario_id"])) {
 }
 
 $uid = (int) $_SESSION["usuario_id"];
+$eh_admin = ($_SESSION["tipo"] ?? "") === "admin";
 
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
@@ -154,7 +154,7 @@ foreach ($lista as $r) {
     $total = array_sum(array_column($as, "total"));
     $feitos = array_sum(array_column($as, "feitos"));
 
-    $bloqueada = !$anterior_ok;
+    $bloqueada = !$anterior_ok && !$eh_admin;
 
     $completa = (
         !$bloqueada &&
@@ -298,7 +298,7 @@ $aulas_feitas = count(array_filter(
     <nav>
         <a href="dashboard.php">Início</a>
         <a href="regioes.php">Regiões</a>
-        <a href="logout.php">Sair</a>
+        <a href="php/logout.php">Sair</a>
     </nav>
 
 </header>
