@@ -1107,3 +1107,589 @@
     .pq-dica { display: none; }
 }
 
+
+
+
+
+/* ==========================================================
+   PIXEL QUEST — REGIÃO / JORNADA (v4 · mesma linguagem do Perfil e das Regiões)
+   Janelas com moldura dourada dupla e losangos nos cantos, cristais em
+   losango na cor da região, trilha pontilhada, cartões retos de 2px,
+   Cristal Guia igual ao do Perfil. Escopo exclusivo: .pagina-regiao
+   ========================================================== */
+
+.pagina-regiao {
+    --rg-ouro: var(--ouro, #f5b82e);
+    --rg-ouro-claro: var(--ouro2, #ffe19a);
+    --rg-acento: var(--a, #4ade80);
+    --rg-texto-suave: #ddd6f4;
+    --rg-janela-fundo: var(--janela, #130d33);
+    --rg-moldura:
+        0 0 0 3px var(--fundo),
+        0 0 0 5px var(--ouro3),
+        8px 8px 0 5px var(--sombra);
+    overflow-x: hidden;
+    /* fundo preto com estrelas e montanhas de pixel vem de .pagina-perfil */
+}
+
+.pagina-regiao .rg-page {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, calc(100% - 56px));
+    margin: 22px auto 54px;
+}
+
+/* ---------- HERO: janela com moldura dourada dupla ---------- */
+.pagina-regiao .rg-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(320px, 34vh, 390px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: 2px solid var(--linha);
+    border-radius: 26px;
+    background: var(--janela3);
+    box-shadow: var(--rg-moldura);
+}
+.pagina-regiao .rg-hero-img,
+.pagina-regiao .rg-hero-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.pagina-regiao .rg-hero-img {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center 48%;
+    image-rendering: pixelated;
+}
+.pagina-regiao .rg-hero-shade {
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(10, 7, 30, .93) 0%, rgba(13, 9, 38, .72) 38%, rgba(13, 9, 38, .15) 75%, rgba(10, 7, 30, .1) 100%),
+        linear-gradient(0deg, rgba(10, 7, 30, .55), transparent 50%);
+}
+.pagina-regiao .rg-hero-content {
+    width: min(660px, 72%);
+    padding: clamp(24px, 3.4vh, 40px) clamp(28px, 4vw, 48px);
+}
+.pagina-regiao .rg-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+    color: var(--rg-texto-suave);
+    font-size: 12px;
+}
+.pagina-regiao .rg-breadcrumb a { color: var(--rg-ouro-claro); text-decoration: none; }
+.pagina-regiao .rg-breadcrumb a:hover { color: #fff; text-decoration: underline; }
+.pagina-regiao .rg-breadcrumb span { color: var(--rg-ouro); }
+.pagina-regiao .rg-region-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 2px solid color-mix(in srgb, var(--rg-acento) 70%, transparent);
+    background: rgba(10, 7, 32, .8);
+    color: var(--rg-acento);
+    font: 9px/1 'Press Start 2P', monospace;
+}
+.pagina-regiao .rg-region-tag i { width: 7px; height: 7px; background: var(--rg-acento); transform: rotate(45deg); box-shadow: 0 0 9px var(--rg-acento); }
+.pagina-regiao .rg-world-label {
+    margin: 16px 0 8px;
+    color: var(--rg-ouro);
+    font: 9px/1.6 'Press Start 2P', monospace;
+    letter-spacing: .8px;
+}
+.pagina-regiao .rg-hero h1 {
+    max-width: 670px;
+    margin: 0;
+    color: #fff8e8;
+    font: 700 clamp(26px, 4.2vw, 42px)/1.2 'Cinzel', Georgia, serif;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-shadow: 3px 3px 0 #1a1040, 0 3px 20px #000;
+}
+.pagina-regiao .rg-hero-desc {
+    max-width: 520px;
+    margin: 12px 0 18px;
+    color: #f0ebff;
+    font-size: 13.5px;
+    line-height: 1.7;
+    text-shadow: 1px 2px 3px #000;
+}
+/* botões usam o .pq-botao padrão do sistema (sombra dura dourada) */
+.pagina-regiao .rg-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 22px;
+}
+.pagina-regiao .rg-hero-cta span { font-size: 12px; }
+.pagina-regiao .rg-hero-complete {
+    display: inline-block;
+    padding: 12px 16px;
+    color: var(--rg-ouro-claro);
+    border: 2px solid var(--ouro3);
+    background: rgba(19, 13, 51, .9);
+    font: 9px 'Press Start 2P', monospace;
+}
+.pagina-regiao .rg-progress-orb {
+    --rg-progress: 0%;
+    position: absolute;
+    right: clamp(26px, 5vw, 54px);
+    bottom: 34px;
+    width: clamp(100px, 11vh, 124px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--rg-ouro) var(--rg-progress), #2a2060 var(--rg-progress));
+    box-shadow: 0 0 0 4px rgba(5, 3, 18, .85), 0 0 0 6px var(--ouro3), 0 8px 25px #0009;
+}
+.pagina-regiao .rg-progress-orb::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: #100b29;
+    border: 2px solid #5d4b91;
+}
+.pagina-regiao .rg-progress-orb > div { position: relative; z-index: 1; display: grid; gap: 6px; text-align: center; }
+.pagina-regiao .rg-progress-orb strong { color: #fff; font: 15px 'Press Start 2P', monospace; }
+.pagina-regiao .rg-progress-orb span { color: var(--rg-ouro-claro); font: 7px 'Press Start 2P', monospace; }
+/* losangos dourados nos cantos (os mesmos das janelas do Perfil) */
+.pagina-regiao .rg-hero-corners { position: absolute; inset: 0; pointer-events: none; }
+.pagina-regiao .rg-hero-corners i { position: absolute; width: 9px; height: 9px; background: var(--diamante) center / 9px 9px no-repeat; transform: none; opacity: 1; box-shadow: none; }
+.pagina-regiao .rg-hero-corners i:nth-child(1) { top: 13px; left: 13px; }
+.pagina-regiao .rg-hero-corners i:nth-child(2) { top: 13px; right: 13px; }
+.pagina-regiao .rg-hero-corners i:nth-child(3) { bottom: 13px; left: 13px; }
+.pagina-regiao .rg-hero-corners i:nth-child(4) { bottom: 13px; right: 13px; }
+
+/* ---------- JORNADA: título e Cristal Guia ---------- */
+.pagina-regiao .rg-journey { margin-top: 34px; }
+.pagina-regiao .rg-section-heading { max-width: 600px; margin: 0 auto 18px; text-align: center; }
+.pagina-regiao .rg-overline { color: var(--rg-ouro); font: 9px 'Press Start 2P', monospace; letter-spacing: 1.2px; }
+.pagina-regiao .rg-section-heading h2 {
+    margin: 9px 0 7px;
+    color: var(--ouro2);
+    font: 700 clamp(21px, 2.5vw, 27px) 'Cinzel', Georgia, serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+.pagina-regiao .rg-section-heading p { margin: 0; color: var(--rg-texto-suave); font-size: 12px; line-height: 1.7; }
+.pagina-regiao .rg-heading-ornament { margin-top: 8px; color: var(--rg-ouro); font: 12px 'Cinzel', serif; letter-spacing: 4px; }
+/* o guia é o mesmo .pq-dialogo do Perfil (ícone de gema, seta piscando) */
+.pagina-regiao .rg-guide.pq-dialogo { width: min(700px, 100%); margin: 0 auto 26px; }
+
+/* ---------- TRILHA: cristais em losango ligados por linha pontilhada ---------- */
+.pagina-regiao .rg-path {
+    --rg-meio: 38px;               /* metade do vão central, onde passa a linha */
+    position: relative;
+    display: flex;
+    flex-direction: column;        /* uma etapa por linha: cresce com o nº de aulas */
+    gap: 18px;
+    margin: 0;
+    padding: 6px 0 10px;
+    list-style: none;
+}
+.pagina-regiao .rg-path::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(180deg, #4a5280 0 8px, transparent 8px 16px);
+}
+.pagina-regiao .rg-path-step { position: relative; width: calc(50% - var(--rg-meio)); min-width: 0; min-height: 88px; display: flex; align-items: center; }
+.pagina-regiao .rg-path-step.left { align-self: flex-start; justify-content: flex-end; }
+.pagina-regiao .rg-path-step.right { align-self: flex-end; justify-content: flex-start; }
+.pagina-regiao .rg-path-step + .rg-path-step { margin-top: -20px; }
+
+/* cristal da etapa (losango) — mesmo desenho do Perfil */
+.pagina-regiao .rg-path-node {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: calc(100% + var(--rg-meio));
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    color: var(--mudo);
+    font: 11px 'Press Start 2P', monospace;
+    isolation: isolate;
+}
+.pagina-regiao .rg-path-step.right .rg-path-node { left: calc(var(--rg-meio) * -1); }
+.pagina-regiao .rg-path-node::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 5px;
+    transform: rotate(45deg);
+    background: var(--janela3);
+    border: 3px solid #4a5280;
+    box-shadow: 0 0 0 3px var(--fundo);
+}
+.pagina-regiao .rg-path-step.vazia .rg-path-node::before { border-style: dashed; }
+.pagina-regiao .rg-path-step.andamento .rg-path-node,
+.pagina-regiao .rg-path-step.atual .rg-path-node,
+.pagina-regiao .rg-path-step.feita .rg-path-node { color: #0a0720; }
+.pagina-regiao .rg-path-step.andamento .rg-path-node::before,
+.pagina-regiao .rg-path-step.atual .rg-path-node::before,
+.pagina-regiao .rg-path-step.feita .rg-path-node::before { background: var(--rg-acento); border: 3px solid #fff; }
+.pagina-regiao .rg-path-step.feita .rg-path-node::before { box-shadow: 0 0 0 3px var(--fundo), 0 0 0 6px var(--ouro); }
+.pagina-regiao .rg-path-step.atual .rg-path-node::before { animation: rg-pulso 1.6s ease-in-out infinite; }
+@keyframes rg-pulso {
+    0%, 100% { box-shadow: 0 0 0 3px var(--fundo), 0 0 0 5px color-mix(in srgb, var(--rg-acento) 35%, transparent); }
+    50% { box-shadow: 0 0 0 3px var(--fundo), 0 0 0 9px color-mix(in srgb, var(--rg-acento) 18%, transparent); }
+}
+
+/* cartão da etapa (mesmo desenho do .pq-regiao-corpo do Perfil) */
+.pagina-regiao .rg-path-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 18px 15px;
+    color: var(--txt);
+    text-decoration: none;
+    border: 2px solid var(--linha2);
+    border-radius: 0;
+    background: var(--janela3);
+    transition: transform .1s, border-color .1s;
+}
+.pagina-regiao .rg-path-card:hover { transform: translateY(-2px); border-color: var(--rg-acento); }
+.pagina-regiao .rg-card-top,
+.pagina-regiao .rg-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pagina-regiao .rg-card-top > small { color: var(--mudo); font: 8px 'Press Start 2P', monospace; letter-spacing: .6px; }
+.pagina-regiao .rg-card-top .pq-selo { flex: none; padding: 3px 9px; font-size: 11px; }
+.pagina-regiao .rg-card-title { display: block; color: #fff8e8; font: 700 16px 'Cinzel', Georgia, serif; letter-spacing: .5px; line-height: 1.4; }
+.pagina-regiao .rg-card-bottom > small { color: var(--mudo); font-size: 11px; }
+.pagina-regiao .rg-card-bottom b { flex: none; color: var(--rg-ouro2, var(--ouro2)); font: 8px 'Press Start 2P', monospace; }
+.pagina-regiao .rg-card-bottom b i { display: inline-block; vertical-align: -2px; font: normal 18px 'Roboto Mono', monospace; transition: transform .1s; }
+.pagina-regiao .rg-path-card:hover .rg-card-bottom b i { transform: translateX(3px); }
+
+/* estados */
+.pagina-regiao .rg-path-step.feita .rg-path-card { border-color: var(--rg-acento); }
+.pagina-regiao .rg-path-step.vazia .rg-path-card { border-style: dashed; }
+.pagina-regiao .rg-path-step.atual .rg-path-card {
+    border-color: var(--rg-acento);
+    border-style: solid;
+    box-shadow: 0 0 0 3px var(--fundo), 0 0 0 5px var(--ouro3);
+}
+/* etiqueta dourada, igual ao "AQUI" da página de regiões */
+.pagina-regiao .rg-you-are-here {
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    padding: 4px 8px;
+    color: #2e2300;
+    background: #ffb900;
+    border: 2px solid #ffcf40;
+    font: 8px 'Press Start 2P', monospace;
+}
+.pagina-regiao .rg-no-lessons { padding: 28px; text-align: center; color: var(--mudo); font-size: 13px; border: 2px dashed var(--linha2); background: var(--janela3); }
+
+/* ---------- MISSÃO: janela dourada com losangos ---------- */
+.pagina-regiao .rg-mission-strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 38px;
+    padding: 20px 26px;
+    border: 2px solid var(--linha);
+    background-color: var(--janela);
+    background-image: var(--diamante), var(--diamante), var(--diamante), var(--diamante);
+    background-repeat: no-repeat;
+    background-size: 9px 9px;
+    background-position: left 8px top 8px, right 8px top 8px, left 8px bottom 8px, right 8px bottom 8px;
+    box-shadow: var(--rg-moldura);
+}
+.pagina-regiao .rg-mission-flag { flex: none; width: 46px; height: 46px; display: grid; place-items: center; color: var(--rg-ouro); border: 2px solid var(--ouro3); background: var(--janela3); font-size: 21px; }
+.pagina-regiao .rg-mission-copy { flex: 1; min-width: 0; }
+.pagina-regiao .rg-mission-copy > small { color: var(--rg-ouro); font: 8px 'Press Start 2P', monospace; letter-spacing: .5px; }
+.pagina-regiao .rg-mission-copy h2 { margin: 8px 0 5px; color: #fff8e8; font: 700 17px 'Cinzel', Georgia, serif; letter-spacing: .5px; }
+.pagina-regiao .rg-mission-copy p { margin: 0; color: var(--rg-texto-suave); font-size: 12px; line-height: 1.6; }
+.pagina-regiao .rg-mission-strip .pq-botao { flex: none; margin: 0; padding: 14px 18px; font-size: 9px; }
+
+/* ---------- PRÓXIMA REGIÃO (igual aos cartões bloqueados da página de regiões) ---------- */
+.pagina-regiao .rg-next-region {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 28px 0 0;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    text-align: left;
+    border: 2px dashed var(--linha2);
+    background: rgba(14, 9, 41, .7);
+}
+.pagina-regiao .rg-next-region small { flex: none; color: var(--rg-ouro); font: 7px 'Press Start 2P', monospace; }
+.pagina-regiao .rg-next-region strong { flex: 1; min-width: 0; color: var(--ouro2); font: 700 14px 'Cinzel', Georgia, serif; letter-spacing: .5px; }
+.pagina-regiao .rg-next-region span { flex: none; text-align: right; color: var(--mudo); font-size: 11px; }
+.pagina-regiao .rg-next-region.bloqueada { opacity: .85; }
+.pagina-regiao .rg-footer-action { display: flex; justify-content: center; margin-top: 12px; }
+.pagina-regiao .rg-footer-action .pq-botao { font-size: 9px; }
+.pagina-regiao a:focus-visible { outline: 3px solid var(--rg-ouro-claro); outline-offset: 4px; }
+
+/* ---------- Telas baixas ---------- */
+@media (min-width: 761px) and (max-height: 780px) {
+    .pagina-regiao .rg-page { margin-top: 16px; }
+    .pagina-regiao .rg-hero { min-height: 300px; }
+    .pagina-regiao .rg-hero-content { padding-top: 22px; padding-bottom: 22px; }
+    .pagina-regiao .rg-hero h1 { font-size: clamp(24px, 4vh, 36px); }
+    .pagina-regiao .rg-hero-desc { margin: 10px 0 14px; }
+    .pagina-regiao .rg-journey { margin-top: 26px; }
+    .pagina-regiao .rg-path-step { min-height: 74px; }
+}
+
+/* ---------- Fluxo vertical em telas menores ---------- */
+@media (max-width: 760px) {
+    .pagina-regiao .rg-page { width: min(100% - 32px, 620px); margin-top: 16px; }
+    .pagina-regiao .rg-hero { min-height: 430px; align-items: flex-start; border-radius: 22px; }
+    .pagina-regiao .rg-hero-img { object-position: 58% center; }
+    .pagina-regiao .rg-hero-shade { background: linear-gradient(90deg, rgba(10, 7, 30, .92), rgba(10, 7, 30, .55)), linear-gradient(0deg, rgba(10, 7, 30, .65), transparent); }
+    .pagina-regiao .rg-hero-content { width: 100%; padding: 26px 22px 150px; }
+    .pagina-regiao .rg-hero h1 { max-width: 470px; font-size: clamp(25px, 8vw, 34px); }
+    .pagina-regiao .rg-hero-desc { max-width: 400px; }
+    .pagina-regiao .rg-progress-orb { width: 100px; right: 24px; bottom: 24px; }
+    .pagina-regiao .rg-progress-orb strong { font-size: 13px; }
+    .pagina-regiao .rg-journey { margin-top: 30px; }
+    .pagina-regiao .rg-section-heading { margin-bottom: 16px; }
+    .pagina-regiao .rg-guide.pq-dialogo { margin-bottom: 20px; }
+    .pagina-regiao .rg-path { gap: 16px; padding-left: 26px; }
+    .pagina-regiao .rg-path::before { left: 20px; transform: none; }
+    .pagina-regiao .rg-path-step,
+    .pagina-regiao .rg-path-step.left,
+    .pagina-regiao .rg-path-step.right,
+    .pagina-regiao .rg-path-step + .rg-path-step { min-height: 0; width: 100%; align-self: stretch; margin: 0; padding: 0; justify-content: flex-start; }
+    .pagina-regiao .rg-path-node,
+    .pagina-regiao .rg-path-step.left .rg-path-node,
+    .pagina-regiao .rg-path-step.right .rg-path-node { left: -6px; top: 50%; width: 40px; height: 40px; font-size: 9px; }
+    .pagina-regiao .rg-path-step.left .rg-path-card,
+    .pagina-regiao .rg-path-step.right .rg-path-card { width: 100%; max-width: none; min-height: 0; margin: 0 0 0 14px; padding: 13px 14px; }
+    .pagina-regiao .rg-card-title { font-size: 14px; }
+    .pagina-regiao .rg-card-bottom { flex-wrap: wrap; }
+    .pagina-regiao .rg-mission-strip { align-items: flex-start; flex-wrap: wrap; padding: 18px 16px; }
+    .pagina-regiao .rg-mission-copy { flex-basis: calc(100% - 66px); }
+    .pagina-regiao .rg-mission-strip .pq-botao { margin-left: 64px; }
+    .pagina-regiao .rg-next-region { margin-top: 24px; display: grid; gap: 6px; text-align: right; }
+    .pagina-regiao .rg-next-region span { text-align: right; }
+}
+
+@media (max-width: 420px) {
+    .pagina-regiao .rg-page { width: calc(100% - 28px); }
+    .pagina-regiao .rg-hero { min-height: 440px; }
+    .pagina-regiao .rg-world-label { font-size: 8px; }
+    .pagina-regiao .rg-hero-cta { padding: 12px 16px; font-size: 9px; }
+    .pagina-regiao .rg-card-top { align-items: flex-start; }
+    .pagina-regiao .rg-card-top .pq-selo { font-size: 10px; padding: 3px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-regiao .rg-path-step.atual .rg-path-node::before { animation: none; }
+    .pagina-regiao .rg-path-card,
+    .pagina-regiao .rg-card-bottom b i { transition: none; }
+}
+
+/* Integração com a navbar compartilhada */
+.pagina-regiao .pq-nav {
+    background: #0e0929;
+    border-bottom: 4px solid #3d2f8c;
+    box-shadow: 0 4px 0 #000;
+}
+.pagina-regiao .pq-nav-menu a.ativo { background: #1b1446; border-color: #5a478e; }
+.pagina-regiao .pq-nav-menu a:hover { background: #1b1446; border-color: #7a62bb; }
+
+/* ==========================================================
+   CORREÇÃO CRÍTICA — IMAGEM DO BANNER E CONTEÚDO SOBREPOSTO
+   ========================================================== */
+.pagina-regiao .rg-page {
+    position: relative;
+    z-index: 1;
+}
+.pagina-regiao .rg-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.pagina-regiao .rg-hero-img,
+.pagina-regiao .rg-hero-shade {
+    position: absolute !important;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.pagina-regiao .rg-hero-img {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center 48%;
+    image-rendering: pixelated;
+}
+.pagina-regiao .rg-hero-shade {
+    z-index: -1;
+}
+.pagina-regiao .rg-hero-content {
+    position: relative;
+    z-index: 1;
+}
+.pagina-regiao .rg-hero-corners {
+    z-index: 1;
+}
+.pagina-regiao .rg-progress-orb {
+    position: absolute;
+    z-index: 2;
+}
+
+/* ==========================================================
+   PIXEL QUEST — PARALLAX DA IMAGEM (RESGATADO DO ORIGINAL)
+   A imagem acompanha levemente o cursor e retorna ao sair.
+   ========================================================== */
+
+.pagina-regiao .rg-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pagina-regiao .rg-hero-img {
+    position: absolute;
+    inset: -4%;
+    width: 108%;
+    height: 108%;
+    object-fit: cover;
+    object-position: center 48%;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform .3s ease-out;
+    will-change: transform;
+    pointer-events: none;
+}
+
+/* Evita movimento em dispositivos sem hover e respeita acessibilidade */
+@media (hover: none), (pointer: coarse) {
+    .pagina-regiao .rg-hero-img {
+        transform: none !important;
+        transition: none;
+        will-change: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-regiao .rg-hero-img {
+        transform: none !important;
+        transition: none !important;
+        will-change: auto;
+    }
+}
+
+/* ==========================================================
+   PIXEL QUEST — ROLAGEM DA PÁGINA DA REGIÃO
+   Mantém a navbar visível e libera a jornada completa.
+   ========================================================== */
+
+@media (min-width: 1001px) and (min-height: 620px) {
+    html:has(body.pagina-regiao) {
+        height: auto !important;
+        min-height: 100%;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body.pagina-regiao.pagina-perfil {
+        display: block !important;
+        height: auto !important;
+        min-height: 100vh;
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
+    }
+
+    body.pagina-regiao .pq-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    body.pagina-regiao .rg-page {
+        flex: none !important;
+        height: auto !important;
+        min-height: 0;
+        overflow: visible !important;
+        padding-bottom: 56px;
+    }
+}
+
+@media (max-width: 1000px), (max-height: 619px) {
+    html:has(body.pagina-regiao) {
+        height: auto !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body.pagina-regiao.pagina-perfil {
+        display: block !important;
+        height: auto !important;
+        min-height: 100vh;
+        overflow: visible !important;
+    }
+
+    body.pagina-regiao .pq-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    body.pagina-regiao .rg-page {
+        height: auto !important;
+        overflow: visible !important;
+        padding-bottom: 40px;
+    }
+}
+
+/* ==========================================================
+   PIXEL QUEST — PARALLAX FUNCIONAL NO BANNER DA REGIÃO
+   ========================================================== */
+body.pagina-regiao .rg-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    cursor: default;
+}
+
+body.pagina-regiao .rg-hero .rg-hero-img {
+    position: absolute !important;
+    inset: -4% !important;
+    display: block !important;
+    width: 108% !important;
+    height: 108% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center 48%;
+    transform: translate3d(0, 0, 0) scale(1.045);
+    transform-origin: center;
+    transition: transform 180ms ease-out;
+    will-change: transform;
+    pointer-events: none;
+}
+
+/* O parallax só é desligado quando a pessoa pede movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+    body.pagina-regiao .rg-hero .rg-hero-img {
+        transform: none !important;
+        transition: none !important;
+        will-change: auto;
+    }
+}

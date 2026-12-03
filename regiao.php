@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/missao_status.php";
+require_once __DIR__ . "/includes/pq_nav.php";
 
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
@@ -269,383 +270,166 @@ $aulas_feitas = count(array_filter(
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050817">
-
+    <meta name="theme-color" content="#000000">
     <title>PIXEL QUEST | <?= e($regiao["nome"]) ?></title>
-
     <link rel="stylesheet" href="css/style.css">
-
-    <link
-        rel="stylesheet"
-        href="css/regiao.css?v=<?= versao_arquivo("css/regiao.css") ?>"
-    >
+    <link rel="stylesheet" href="css/perfil.css?v=<?= versao_arquivo("css/perfil.css") ?>">
 </head>
-
-<body
-    class="pagina-dashboard pagina-regiao"
-    data-tema="<?= e($tema) ?>"
-    style="--c1: <?= e($cor1) ?>; --c2: <?= e($cor2) ?>;"
->
-
-<header class="cabecalho-dashboard">
-
-    <h2>PIXEL QUEST</h2>
-
-    <nav>
-        <a href="dashboard.php">Início</a>
-        <a href="regioes.php">Regiões</a>
-        <a href="php/logout.php">Sair</a>
-    </nav>
-
-</header>
-
-<main class="reg">
-
-    <!-- HERO -->
-
-    <section class="reg-hero" aria-labelledby="reg-titulo">
-
-        <div
-            class="reg-hero-img"
-            <?php if ($imagem): ?>
-                style="background-image: url('<?= e($imagem) ?>')"
-            <?php endif; ?>
-        ></div>
-
-        <canvas class="reg-particulas" aria-hidden="true"></canvas>
-
-        <div class="reg-hero-conteudo">
-
-            <nav class="reg-caminho" aria-label="Você está em">
-                <a href="regioes.php">Regiões</a>
-                <span aria-hidden="true">/</span>
-                <span><?= e($regiao["nome"]) ?></span>
-            </nav>
-
-            <p class="reg-selo">
-                Região <?= $pos + 1 ?> de <?= $total_regioes ?>
-            </p>
-
-            <h1 id="reg-titulo">
-                <?= e($regiao["nome"]) ?>
-            </h1>
-
-            <?php if ($regiao["descricao"] !== ""): ?>
-                <p class="reg-descricao">
-                    <?= e($regiao["descricao"]) ?>
-                </p>
-            <?php endif; ?>
-
-            <div class="reg-acoes">
-
-                <?php if ($proxima_aula): ?>
-
-                    <a
-                        class="reg-btn reg-btn-principal"
-                        href="aula.php?id=<?= (int) $proxima_aula["id"] ?>"
-                    >
-                        <?= $regiao["feitos"] > 0
-                            ? "Continuar aventura"
-                            : "Começar aventura" ?>
-                    </a>
-
-                <?php else: ?>
-
-                    <span class="reg-btn">
-                        Todas as aulas concluídas!
-                    </span>
-
-                <?php endif; ?>
-
-            </div>
-
-        </div>
-
-        <!-- ANEL DE PROGRESSO -->
-
-        <div class="reg-anel" style="--pct: <?= $pct ?>">
-
-            <svg
-                viewBox="0 0 120 120"
-                role="img"
-                aria-label="<?= $pct ?>% da região concluído"
-            >
-
-                <defs>
-                    <linearGradient id="reg-grad" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" style="stop-color: var(--c1)" />
-                        <stop offset="1" style="stop-color: var(--c2)" />
-                    </linearGradient>
-                </defs>
-
-                <circle class="trilho" cx="60" cy="60" r="52" />
-
-                <circle
-                    class="valor"
-                    cx="60"
-                    cy="60"
-                    r="52"
-                    transform="rotate(-90 60 60)"
-                />
-
-            </svg>
-
-            <div class="reg-anel-texto">
-                <strong><?= $pct ?>%</strong>
-                <span>concluído</span>
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- RESUMO -->
-
-    <section class="reg-numeros" aria-label="Resumo da região">
-
-        <div class="reg-numero">
-            <span class="reg-icone" aria-hidden="true">✦</span>
-            <div>
-                <small>Aulas</small>
-                <strong><?= $aulas_feitas ?> de <?= $total_aulas ?></strong>
-            </div>
-        </div>
-
-        <div class="reg-numero">
-            <span class="reg-icone" aria-hidden="true">⌘</span>
-            <div>
-                <small>Exercícios</small>
-                <strong>
-                    <?= $regiao["total"]
-                        ? $regiao["feitos"] . " de " . $regiao["total"]
-                        : "ainda não publicados" ?>
-                </strong>
-            </div>
-        </div>
-
-        <div class="reg-numero">
-            <span class="reg-icone" aria-hidden="true">⚑</span>
-            <div>
-                <small>Missão</small>
-                <strong>
-                    <?= $missao === "nenhuma"
-                        ? "sem missão"
-                        : $missao_rotulo[$missao] ?>
-                </strong>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- JORNADA -->
-
-    <section class="reg-jornada" aria-labelledby="jornada-titulo">
-
-        <h2 id="jornada-titulo" class="reg-secao-titulo">
-            Jornada da região
-        </h2>
-
-        <p class="reg-secao-texto">
-            Siga a trilha na ordem. Cada aula concluída leva você mais perto da missão final.
-        </p>
-
-        <?php if ($regiao["aulas"]): ?>
-
-            <ol class="reg-nos">
-
-                <?php foreach ($regiao["aulas"] as $i => $a):
-
-                    $estado = estado_aula($a);
-
-                    $atual = (
-                        $proxima_aula &&
-                        $proxima_aula["id"] === $a["id"]
-                    );
-
-                    $pa = $a["total"]
-                        ? (int) round($a["feitos"] / $a["total"] * 100)
-                        : 0;
-
-                ?>
-
-                    <li class="reg-no <?= $estado ?> <?= $atual ? "atual" : "" ?>">
-
-                        <span class="reg-marco" aria-hidden="true">
-                            <?= $estado === "feita" ? "✓" : $i + 1 ?>
-                        </span>
-
-                        <a
-                            class="reg-cartao"
-                            href="aula.php?id=<?= (int) $a["id"] ?>"
-                        >
-
-                            <?php if ($atual): ?>
-                                <span class="reg-aqui">Você está aqui</span>
-                            <?php endif; ?>
-
-                            <h3><?= e($a["titulo"]) ?></h3>
-
-                            <div class="reg-meta">
-
-                                <span class="reg-chip <?= $estado ?>">
-                                    <?= ROTULO_AULA[$estado] ?>
-                                </span>
-
-                                <small>
-                                    <?= $a["total"]
-                                        ? $a["feitos"] . "/" . $a["total"] . " exercícios"
-                                        : "teoria" ?>
-                                </small>
-
-                            </div>
-
-                            <?php if ($a["total"]): ?>
-
-                                <div
-                                    class="reg-mini"
-                                    role="progressbar"
-                                    aria-valuemin="0"
-                                    aria-valuemax="100"
-                                    aria-valuenow="<?= $pa ?>"
-                                >
-                                    <div style="width: <?= $pa ?>%"></div>
-                                </div>
-
-                            <?php endif; ?>
-
-                        </a>
-
-                    </li>
-
-                <?php endforeach; ?>
-
-            </ol>
-
-        <?php else: ?>
-
-            <p class="reg-vazio">
-                As aulas desta região ainda não foram publicadas. Volte em breve!
-            </p>
-
+<body class="pagina-dashboard pagina-perfil pagina-regiao r<?= (int) $id ?>" style="--a: <?= e($cor1) ?>; --a2: <?= e($cor2) ?>;">
+<?php
+$stNome = $conexao->prepare("SELECT nome, usuario FROM usuarios WHERE id = ? LIMIT 1");
+$stNome->execute([$uid]);
+$usuarioNav = $stNome->fetch(PDO::FETCH_ASSOC) ?: [];
+$nomeNav = trim((string) ($usuarioNav['nome'] ?? '')) !== '' ? $usuarioNav['nome'] : ($usuarioNav['usuario'] ?? 'P');
+$inicial = mb_strtoupper(mb_substr((string) $nomeNav, 0, 1));
+pq_nav('regioes', $inicial);
+?>
+<main class="rg-page">
+    <section class="rg-hero" aria-labelledby="rg-titulo">
+        <?php if ($imagem): ?>
+            <img class="rg-hero-img" src="<?= e($imagem) ?>" alt="Paisagem da região <?= e($regiao['nome']) ?>">
         <?php endif; ?>
-
+        <div class="rg-hero-shade" aria-hidden="true"></div>
+        <div class="rg-hero-content">
+            <p class="rg-breadcrumb"><a href="regioes.php">Regiões</a><span>/</span><?= e($regiao['nome']) ?></p>
+            <span class="rg-region-tag"><i></i> REGIÃO <?= (int) ($pos + 1) ?> DE <?= (int) $total_regioes ?></span>
+            <p class="rg-world-label">CRÔNICAS DO MUNDO · SETOR <?= (int) ($pos + 1) ?></p>
+            <h1 id="rg-titulo"><?= e($regiao['nome']) ?></h1>
+            <?php if ($regiao['descricao'] !== ''): ?>
+                <p class="rg-hero-desc"><?= e($regiao['descricao']) ?></p>
+            <?php endif; ?>
+            <?php if ($proxima_aula): ?>
+                <a class="pq-botao rg-hero-cta" href="aula.php?id=<?= (int) $proxima_aula['id'] ?>">
+                    <?= $regiao['feitos'] > 0 ? 'CONTINUAR AVENTURA' : 'COMEÇAR AVENTURA' ?> <span aria-hidden="true">▶</span>
+                </a>
+            <?php else: ?>
+                <span class="rg-hero-complete">✦ REGIÃO CONCLUÍDA ✦</span>
+            <?php endif; ?>
+        </div>
+        <div class="rg-progress-orb" role="progressbar" aria-label="Progresso da região" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" style="--rg-progress:<?= $pct ?>%">
+            <div><strong><?= $pct ?>%</strong><span>CONCLUÍDO</span></div>
+        </div>
+        <div class="rg-hero-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>
 
-    <!-- MISSÃO -->
+    
+    <section class="rg-journey" aria-labelledby="rg-journey-title">
+        <header class="rg-section-heading">
+            <span class="rg-overline">SUA AVENTURA CONTINUA</span>
+            <h2 id="rg-journey-title">Jornada da região</h2>
+            <p>Siga a trilha na ordem. Cada aula concluída leva você mais perto da missão final.</p>
+            <div class="rg-heading-ornament" aria-hidden="true">—— ◆ ——</div>
+        </header>
 
-    <?php if ($missao !== "nenhuma"): ?>
+        <div class="rg-guide pq-dialogo" role="note">
+            <span class="pq-dialogo-ico" aria-hidden="true"><?= pq_icone('gema') ?></span>
+            <div><b>CRISTAL GUIA</b><p>Olá, aventureiro! Siga as pedras luminosas e complete suas aulas.</p></div>
+        </div>
 
-        <section
-            class="reg-missao <?= $missao ?>"
-            aria-labelledby="missao-titulo"
-        >
+        <?php if ($regiao['aulas']): ?>
+            <ol class="rg-path">
+                <?php foreach ($regiao['aulas'] as $i => $a):
+                    $estado = estado_aula($a);
+                    $atual = $proxima_aula && $proxima_aula['id'] === $a['id'];
+                    $acao = $estado === 'feita' ? 'REVISAR' : ($estado === 'andamento' ? 'CONTINUAR' : 'COMEÇAR');
+                    $lado = $i % 2 === 0 ? 'left' : 'right';
+                    $pa = $a['total'] ? (int) round($a['feitos'] / $a['total'] * 100) : 0;
+                ?>
+                    <li class="rg-path-step <?= e($estado) ?> <?= $atual ? 'atual' : '' ?> <?= $lado ?>">
+                        <span class="rg-path-node" aria-hidden="true"><?= $estado === 'feita' ? '✓' : (int) ($i + 1) ?></span>
+                        <a class="rg-path-card" href="aula.php?id=<?= (int) $a['id'] ?>">
+                            <span class="rg-card-top"><small>ETAPA <?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></small><?php if ($estado !== 'vazia'): ?><span class="pq-selo <?= $estado === 'feita' ? 'ok' : '' ?>"><?= e(ROTULO_AULA[$estado]) ?></span><?php endif; ?></span>
+                            <strong class="rg-card-title"><?= e($a['titulo']) ?></strong>
+                            <span class="rg-card-bottom"><small><?= $a['total'] ? (int) $a['feitos'] . ' de ' . (int) $a['total'] . ' atividades' : 'Conteúdo teórico' ?></small><b><?= $acao ?> <i aria-hidden="true">›</i></b></span>
+                            <?php if ($atual): ?><span class="rg-you-are-here">VOCÊ ESTÁ AQUI</span><?php endif; ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php else: ?>
+            <p class="rg-no-lessons">As aulas desta região ainda não foram publicadas. Volte em breve!</p>
+        <?php endif; ?>
+    </section>
 
-            <span class="reg-missao-icone" aria-hidden="true">
-                <?= $missao === "trancada"
-                    ? "🔒"
-                    : ($missao === "feita" ? "✓" : "⚑") ?>
-            </span>
-
-            <div class="reg-missao-texto">
-
-                <h2 id="missao-titulo">
-                    <?= e($m["titulo"] ?: "Missão da região") ?>
-                </h2>
-
-                <p>
-                    <?= e($missao_texto[$missao]) ?>
-                </p>
-
-            </div>
-
-            <?php if ($missao === "trancada"): ?>
-
-                <span class="reg-chip vazia">
-                    <?= $missao_rotulo[$missao] ?>
-                </span>
-
-            <?php else: ?>
-
-                <a
-                    class="reg-missao-botao"
-                    href="missao.php?id=<?= (int) $id ?>"
-                >
-                    <?= $missao === "feita"
-                        ? "Rever missão"
-                        : "Iniciar missão" ?>
-                </a>
-
-            <?php endif; ?>
-
+    <?php if ($missao !== 'nenhuma'): ?>
+        <section class="rg-mission-strip" aria-labelledby="rg-mission-title">
+            <span class="rg-mission-flag" aria-hidden="true">⚑</span>
+            <div class="rg-mission-copy"><small>DESAFIO FINAL DA REGIÃO</small><h2 id="rg-mission-title"><?= e($m['titulo'] ?: 'Missão da região') ?></h2><p><?= e($missao_texto[$missao]) ?></p></div>
+            <?php if ($missao === 'trancada'): ?><span class="pq-selo">TRANCADA</span>
+            <?php else: ?><a class="pq-botao claro" href="missao.php?id=<?= (int) $id ?>"><?= $missao === 'feita' ? 'REVER MISSÃO' : 'INICIAR MISSÃO' ?> <span aria-hidden="true">›</span></a><?php endif; ?>
         </section>
-
     <?php endif; ?>
 
-    <!-- REGIÕES VIZINHAS -->
+    <?php if ($proxima): ?>
+        <div class="rg-next-region <?= $proxima['bloqueada'] ? 'bloqueada' : '' ?>">
+            <small>PRÓXIMA REGIÃO</small>
+            <strong><?= $proxima['bloqueada'] ? '🔒 ' : '◆ ' ?><?= e($proxima['nome']) ?></strong>
+            <span><?= $proxima['bloqueada'] ? 'Conclua esta região para desbloquear' : 'Sua próxima aventura espera por você' ?></span>
+        </div>
+    <?php endif; ?>
 
-    <nav class="reg-vizinhas" aria-label="Outras regiões">
-
-        <?php if ($anterior): ?>
-
-            <a
-                class="reg-vizinha anterior"
-                href="regiao.php?id=<?= (int) $anterior["id"] ?>"
-            >
-                <small>Região anterior</small>
-                <strong><?= e($anterior["nome"]) ?></strong>
-            </a>
-
-        <?php else: ?>
-
-            <span></span>
-
-        <?php endif; ?>
-
-        <?php if ($proxima): ?>
-
-            <?php if ($proxima["bloqueada"]): ?>
-
-                <div
-                    class="reg-vizinha proxima trancada"
-                    aria-disabled="true"
-                >
-                    <small>Próxima região</small>
-                    <strong>🔒 <?= e($proxima["nome"]) ?></strong>
-                    <span>Conclua esta região para desbloquear</span>
-                </div>
-
-            <?php else: ?>
-
-                <a
-                    class="reg-vizinha proxima"
-                    href="regiao.php?id=<?= (int) $proxima["id"] ?>"
-                >
-                    <small>Próxima região</small>
-                    <strong><?= e($proxima["nome"]) ?></strong>
-                </a>
-
-            <?php endif; ?>
-
-        <?php endif; ?>
-
-    </nav>
-
-    <!-- VOLTAR -->
-
-    <a href="regioes.php" class="botao-voltar-regioes">
-        ← VOLTAR PARA AS REGIÕES
-    </a>
-
+    <div class="rg-footer-action"><a href="regioes.php" class="pq-botao claro">← VOLTAR PARA AS REGIÕES</a></div>
 </main>
 
-<script
-    src="js/regiao.js?v=<?= versao_arquivo("js/regiao.js") ?>"
-    defer
-></script>
 
+
+<script>
+(() => {
+    function iniciarParallaxRegiao() {
+        const hero = document.querySelector('body.pagina-regiao .rg-hero');
+        const img = hero?.querySelector('.rg-hero-img');
+        if (!hero || !img || hero.dataset.parallaxReady === '1') return;
+        hero.dataset.parallaxReady = '1';
+
+        const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduzir) return;
+
+        let frame = 0;
+        let x = 0;
+        let y = 0;
+
+        function mover(event) {
+            const rect = hero.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            x = (event.clientX - rect.left) / rect.width - 0.5;
+            y = (event.clientY - rect.top) / rect.height - 0.5;
+
+            if (frame) cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const tx = (-x * 18).toFixed(2);
+                const ty = (-y * 12).toFixed(2);
+                img.style.setProperty(
+                    'transform',
+                    `translate3d(${tx}px, ${ty}px, 0) scale(1.045)`,
+                    'important'
+                );
+                frame = 0;
+            });
+        }
+
+        function resetar() {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+            img.style.removeProperty('transform');
+        }
+
+        // pointermove cobre mouse, caneta e touchpad; mousemove funciona como fallback.
+        hero.addEventListener('pointermove', mover, { passive: true });
+        hero.addEventListener('mousemove', mover, { passive: true });
+        hero.addEventListener('pointerleave', resetar);
+        hero.addEventListener('mouseleave', resetar);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarParallaxRegiao, { once: true });
+    } else {
+        iniciarParallaxRegiao();
+    }
+})();
+</script>
 </body>
 </html>
