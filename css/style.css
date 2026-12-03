@@ -1477,8 +1477,6 @@ body.pagina-intro.saindo-pagina::after { animation: escurecer .45s steps(6) forw
 
 
 
-
-
 /* =================================
    PÁGINA DE REGIÃO (regiao.php)
 ================================= */
@@ -2557,9 +2555,6 @@ body.pagina-intro.saindo-pagina::after { animation: escurecer .45s steps(6) forw
 
 /* =====================================================
    PIXEL QUEST - TELA DE HISTÓRIA (NARRATIVA CONTÍNUA)
-   APAGUE do style.css tudo a partir do comentário
-   "PIXEL QUEST - TELA DE HISTÓRIA (REFORMULADA)" até o FIM do arquivo
-   e cole este bloco no lugar. Nada acima disso é alterado.
    Tudo é escopado em body.pagina-historia ou usa classes h-*.
    Os @keyframes começam com "his-" para não colidir com os outros.
 ===================================================== */
@@ -2839,11 +2834,6 @@ body.pagina-historia.saindo::after { animation: his-escurecer .45s steps(6) forw
 
 /* =====================================================
    DASHBOARD (dashboard.php) — TELA ÚNICA, SEM ROLAGEM
-   VERSÃO FINAL CONSOLIDADA.
-   No style.css, APAGUE tudo a partir do comentário
-   "DASHBOARD (dashboard.php) — TELA ÚNICA, SEM ROLAGEM"
-   até o FIM do arquivo (inclui os blocos que colei depois dele)
-   e cole este bloco no lugar.
    Tudo é escopado em body.pagina-inicio: as outras páginas
    não são afetadas.
 ===================================================== */
@@ -3419,12 +3409,8 @@ body.pagina-inicio .ponto-nome {
 
 /* =====================================================
    DASHBOARD - AJUSTE: trilha de aprendizado cortada
-   Antes: a coluna da esquerda tinha altura fixa (= altura do mapa)
-   e a página não rolava, então o último item da trilha
-   ("Cavernas da Repetição") ficava para fora da tela.
-   Agora: textos mais compactos + a coluna cresce se precisar
-   + a página rola em vez de cortar. Só vale em telas > 1000px;
-   celular e tablet continuam como estavam.
+   A coluna da esquerda cresce se precisar e a página rola
+   em vez de cortar o último item. Só vale em telas > 1000px.
 ===================================================== */
 
 @media (min-width: 1001px) {
@@ -3490,4 +3476,67 @@ body.pagina-inicio .ponto-nome {
     body.pagina-inicio .area-trilha > p {
         display: none;
     }
-}   
+}
+
+/* =====================================================
+   PIXEL QUEST — DASHBOARD: fundo preto com estrelas + navbar violeta-escuro
+   COLE NO FINAL DO css/style.css (depois de tudo).
+   Só mexe em body.pagina-inicio (dashboard.php); as outras páginas não mudam.
+   Cor da navbar: #0e0929, o mesmo tom das janelas do Perfil/Conquistas.
+   Sobre o fundo preto ela se destaca, e a borda roxa (#3d2f8c) liga com o resto.
+===================================================== */
+
+body.pagina-inicio {
+    --cx-borda: #3d2f8c;
+    background-color: #000000;
+    background-image:
+        radial-gradient(ellipse 55% 60% at 72% 55%, rgba(105, 56, 255, .08), transparent 70%),
+        linear-gradient(#000000, #010003 70%, #05030d);
+}
+
+/* estrelas: mais densas, algumas maiores */
+body.pagina-inicio::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' shape-rendering='crispEdges' fill='%23ffffff'%3E%3Crect x='14' y='22' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='60' y='150' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='98' y='60' width='2' height='2' fill-opacity='0.7'/%3E%3Crect x='150' y='18' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='176' y='120' width='2' height='2' fill-opacity='0.8'/%3E%3Crect x='36' y='98' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='120' y='180' width='2' height='2' fill-opacity='0.6'/%3E%3Crect x='190' y='170' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='80' y='10' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='140' y='96' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='210' y='60' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='230' y='200' width='2' height='2' fill-opacity='0.7'/%3E%3Crect x='24' y='190' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='170' y='230' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='100' y='120' width='2' height='2' fill-opacity='0.4'/%3E%3Crect x='244' y='24' width='2' height='2' fill-opacity='0.6'/%3E%3Crect x='66' y='70' width='2' height='2' fill-opacity='0.4'/%3E%3Crect x='200' y='110' width='2' height='2' fill-opacity='0.4'/%3E%3Crect x='130' y='236' width='2' height='2' fill-opacity='0.5'/%3E%3Crect x='8' y='130' width='2' height='2' fill-opacity='0.4'/%3E%3Crect x='50' y='40' width='3' height='3' fill-opacity='0.9'/%3E%3Crect x='160' y='70' width='3' height='3' fill-opacity='0.9'/%3E%3Crect x='110' y='200' width='3' height='3' fill-opacity='0.8'/%3E%3Crect x='225' y='150' width='3' height='3' fill-opacity='0.9'/%3E%3Crect x='20' y='230' width='3' height='3' fill-opacity='0.7'/%3E%3C/svg%3E");
+}
+
+/* navbar */
+body.pagina-inicio .cx-nav {
+    background-color: #0e0929;
+    border-bottom-color: #3d2f8c;
+    box-shadow: 0 4px 0 #000000;
+}
+
+body.pagina-inicio .cx-menu a:hover {
+    background-color: #1b1446;
+    border-color: #7855e8;
+    box-shadow: 3px 3px 0 #000000;
+}
+
+body.pagina-inicio .cx-menu a.ativo {
+    background-color: #1b1446;
+    border-color: #3d2f8c;
+}
+
+body.pagina-inicio .cx-menu .cx-sair { border-color: #3d2f8c; }
+
+body.pagina-inicio .cx-toggle {
+    background: #1b1446;
+    border-color: #3d2f8c;
+}
+
+/* anel escuro das bolinhas da trilha acompanha o fundo preto */
+body.pagina-inicio .trilha-no { box-shadow: 0 0 0 3px #000000, 0 3px 8px rgba(0, 0, 0, .6); }
+
+body.pagina-inicio .trilha a:hover .trilha-no,
+body.pagina-inicio .trilha a.destaque .trilha-no { box-shadow: 0 0 0 3px #000000, 0 0 18px var(--cor); }
+
+body.pagina-inicio .imagem-mapa {
+    box-shadow: 0 0 0 3px #3d2f8c, 0 6px 0 #000000, 0 0 25px rgba(93, 75, 220, .25);
+}
+
+@media (max-width: 1000px) {
+    body.pagina-inicio .cx-menu {
+        background: #0e0929;
+        border-bottom-color: #3d2f8c;
+    }
+}

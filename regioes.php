@@ -1,7 +1,10 @@
 <?php
 session_start();
 require_once __DIR__ . "/includes/conexao.php";
+require_once __DIR__ . "/includes/gamificacao.php";
 require_once __DIR__ . "/includes/missao_status.php";
+require_once __DIR__ . "/includes/pq_icones.php";
+require_once __DIR__ . "/includes/pq_nav.php";
 
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
@@ -16,6 +19,11 @@ function versao_arquivo(string $caminho): int
 {
     $t = @filemtime(__DIR__ . "/" . $caminho);
     return $t ?: 1;
+}
+
+function regioes_e($valor): string
+{
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
 }
 
 // Define o visual da ilha pelo nome da região ou pela ordem
@@ -38,6 +46,18 @@ function tema_da_regiao(string $nome, int $ordem): string
         max(0, $ordem - 1) % 4
     ];
 }
+
+// Usuário (inicial da navbar)
+$st = $conexao->prepare("SELECT nome, usuario FROM usuarios WHERE id = ? LIMIT 1");
+$st->execute([$uid]);
+$usuario = $st->fetch(PDO::FETCH_ASSOC);
+if (!$usuario) {
+    session_destroy();
+    header("Location: login.php");
+    exit;
+}
+$nomeUsuario = trim((string) $usuario["nome"]) !== "" ? $usuario["nome"] : $usuario["usuario"];
+$inicial = mb_strtoupper(mb_substr((string) $nomeUsuario, 0, 1));
 
 // Busca as regiões ativas
 $lista = $conexao->query(
@@ -165,26 +185,19 @@ foreach ($lista as $r) {
     $nome_anterior = $r["nome"];
 }
 
-// Resumo geral do progresso
 $n_regioes = count($regioes);
 
-$n_livres = count(array_filter(
-    $regioes,
-    fn($x) => !$x["bloqueada"]
-));
+// Cor de destaque de cada região (.r1 a .r4 do perfil.css)
+$corDoTema = ["floresta" => "r1", "vale" => "r2", "montanhas" => "r3", "cavernas" => "r4"];
 
-$n_completas = count(array_filter(
-    $regioes,
-    fn($x) => $x["completa"]
-));
-
-$feitos_geral = array_sum(
-    array_column($regioes, "feitos")
-);
-
-$total_geral = array_sum(
-    array_column($regioes, "total")
-);
+// Região em andamento: a primeira liberada que ainda não foi concluída
+$atual_idx = -1;
+foreach ($regioes as $i => $x) {
+    if (!$x["bloqueada"] && !$x["completa"]) {
+        $atual_idx = $i;
+        break;
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -196,230 +209,129 @@ $total_geral = array_sum(
 
     <title>PIXEL QUEST | Regiões</title>
 
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/perfil.css?v=<?= versao_arquivo("css/perfil.css") ?>">
     <link rel="stylesheet" href="css/selecao-regioes.css?v=<?= versao_arquivo("css/selecao-regioes.css") ?>">
 </head>
 
-<body class="tela-ilhas">
-
-    <!-- Fundo animado -->
-    <div class="fundo" aria-hidden="true">
-        <div class="aurora"></div>
-        <div class="feixe"></div>
-        <div class="lua"></div>
-        <div class="estrelas"></div>
-        <div class="estrelas b"></div>
-        <div class="pixels"></div>
-        <div class="pixels b"></div>
-
-        <div class="horizonte">
-            <div class="piso"></div>
-        </div>
-    </div>
+<body class="pagina-dashboard pagina-perfil pagina-regioes">
+    <?php pq_nav('regioes', $inicial); ?>
 
     <!-- Ícones reutilizáveis -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <defs>
             <linearGradient id="lk-corpo" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#e6dcff" />
-                <stop offset="1" stop-color="#a78bfa" />
+                <stop offset="0" stop-color="#ffe19a" />
+                <stop offset="1" stop-color="#f5b82e" />
             </linearGradient>
         </defs>
 
         <symbol id="ico-cadeado" viewBox="0 0 24 28">
-            <path d="M7 12.5V8.5a5 5 0 0 1 10 0v4" fill="none" stroke="#d8dcef" stroke-width="3.2"
+            <path d="M7 12.5V8.5a5 5 0 0 1 10 0v4" fill="none" stroke="#ddd6f4" stroke-width="3.2"
                 stroke-linecap="round" />
 
             <rect x="2.5" y="11.5" width="19" height="15" rx="3.5" fill="url(#lk-corpo)" />
 
-            <circle cx="12" cy="17.6" r="2.6" fill="#10172b" />
+            <circle cx="12" cy="17.6" r="2.6" fill="#0e0929" />
 
-            <path d="M10.9 18.8h2.2l.8 4.6h-3.8z" fill="#10172b" />
+            <path d="M10.9 18.8h2.2l.8 4.6h-3.8z" fill="#0e0929" />
         </symbol>
     </svg>
 
-    <main class="tabuleiro">
+    <main class="pq-pagina tabuleiro" aria-labelledby="reg-titulo">
 
-        <a href="dashboard.php" class="fechar" aria-label="Voltar ao mapa">
-            ✕
-        </a>
+        <h1 id="reg-titulo" class="reg-oculto">Regiões do reino</h1>
 
-        <header class="topo-ilhas">
-
-            <p class="subtitulo">
-                EXPLORE NOVOS TERRITÓRIOS
-            </p>
-
-            <h1>Regiões do reino</h1>
+        <div class="reg-mapa">
 
             <?php if ($regioes): ?>
 
-                <ul class="resumo" aria-label="Resumo da jornada">
+                <div class="ilhas" style="--n: <?= min(4, max(1, $n_regioes)) ?>">
 
-                    <li class="stat">
-                        <strong>
-                            <?= $n_livres ?>/<?= $n_regioes ?>
-                        </strong>
-                        <span>Liberadas</span>
-                    </li>
+                    <?php foreach ($regioes as $i => $r):
 
-                    <li class="stat">
-                        <strong>
-                            <?= $n_completas ?>
-                        </strong>
-                        <span>Concluídas</span>
-                    </li>
+                        $pct = $r["total"]
+                            ? (int) round($r["feitos"] / $r["total"] * 100)
+                            : 0;
 
-                    <li class="stat">
-                        <strong>
-                            <?= $feitos_geral ?>/<?= $total_geral ?>
-                        </strong>
-                        <span>Atividades</span>
-                    </li>
+                        $cor = $corDoTema[$r["tema"]] ?? "r1";
 
-                </ul>
+                        $status = $r["bloqueada"]
+                            ? "trancada"
+                            : ($r["completa"]
+                                ? "concluída"
+                                : ($r["feitos"] > 0 ? "em andamento" : "disponível"));
+
+                        $rotulo = $r["nome"] . ": " . $status;
+                        if (!$r["bloqueada"] && $r["total"] > 0) {
+                            $rotulo .= ", " . $r["feitos"] . " de " . $r["total"] . " atividades";
+                        }
+
+                        ?>
+
+                        <button type="button"
+                            class="ilha <?= $cor ?> <?= $r["bloqueada"] ? "bloqueada" : "livre" ?><?= $r["completa"] ? " completa" : "" ?><?= $i === $atual_idx ? " atual" : "" ?>"
+                            style="--i: <?= (int) $i ?>"
+                            data-id="<?= (int) $r["id"] ?>" aria-haspopup="dialog"
+                            aria-keyshortcuts="<?= (int) ($i + 1) ?>"
+                            aria-label="<?= regioes_e($rotulo) ?>. Ver informações">
+
+                            <span class="ilha-arte" data-ilha data-tema="<?= regioes_e($r["tema"]) ?>"></span>
+
+                            <?php if ($r["bloqueada"]): ?>
+                                <span class="cadeado" aria-hidden="true">
+                                    <svg>
+                                        <use href="#ico-cadeado" />
+                                    </svg>
+                                </span>
+                            <?php endif; ?>
+
+                            <span class="info">
+
+                                <?php if ($i === $atual_idx): ?>
+                                    <span class="aqui" aria-hidden="true">AQUI</span>
+                                <?php endif; ?>
+
+                                <span class="selo"><b><?= str_pad((string) ($i + 1), 2, "0", STR_PAD_LEFT) ?></b></span>
+
+                                <span class="info-nome">
+                                    <span class="nome"><?= regioes_e($r["nome"]) ?></span>
+
+                                    <span class="info-meta" aria-hidden="true">
+                                        <span class="mini-barra"><i style="width: <?= $r["bloqueada"] ? 0 : $pct ?>%"></i></span>
+
+                                        <?php if ($r["bloqueada"]): ?>
+                                            <span class="info-num">
+                                                <svg class="ico"><use href="#ico-cadeado" /></svg>
+                                            </span>
+                                        <?php elseif ($r["completa"]): ?>
+                                            <span class="info-num ok">✓</span>
+                                        <?php else: ?>
+                                            <span class="info-num"><?= (int) $r["feitos"] ?>/<?= (int) $r["total"] ?></span>
+                                        <?php endif; ?>
+                                    </span>
+                                </span>
+
+                            </span>
+
+                        </button>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="pq-vazio">
+                    Nenhuma região disponível por enquanto. Volte em breve!
+                </p>
 
             <?php endif; ?>
 
-        </header>
-
-        <?php if ($regioes): ?>
-
-            <div class="ilhas" style="--n: <?= min(4, max(1, $n_regioes)) ?>">
-
-                <?php foreach ($regioes as $i => $r):
-
-                    $estado = $r["bloqueada"]
-                        ? ["bloq", "Bloqueada"]
-                        : (
-                            $r["completa"]
-                            ? ["completa", "Concluída"]
-                            : ["livre", "Desbloqueada"]
-                        );
-
-                    $pct = $r["total"]
-                        ? (int) round(
-                            $r["feitos"] / $r["total"] * 100
-                        )
-                        : 0;
-
-                    ?>
-
-                    <button type="button" class="ilha <?= $r["bloqueada"] ? "bloqueada" : "livre" ?>" data-id="<?= $r["id"] ?>"
-                        aria-haspopup="dialog" aria-label="<?= htmlspecialchars($r["nome"]) ?>: ver informações">
-
-                        <span class="ilha-arte" data-ilha data-tema="<?= htmlspecialchars($r["tema"]) ?>"></span>
-
-                        <?php if ($r["bloqueada"]): ?>
-
-                            <span class="cadeado" aria-hidden="true">
-                                <svg>
-                                    <use href="#ico-cadeado" />
-                                </svg>
-                            </span>
-
-                        <?php endif; ?>
-
-                        <span class="info">
-
-                            <span class="info-topo">
-
-                                <span class="selo">
-                                    <?= str_pad(
-                                        (string) ($i + 1),
-                                        2,
-                                        "0",
-                                        STR_PAD_LEFT
-                                    ) ?>
-                                </span>
-
-                                <span class="info-nome">
-
-                                    <span class="nome">
-                                        <?= htmlspecialchars($r["nome"]) ?>
-                                    </span>
-
-                                    <span class="estado <?= $estado[0] ?>">
-                                        <?= $estado[1] ?>
-                                    </span>
-
-                                </span>
-
-                            </span>
-
-                            <span class="info-stats">
-
-                                <span class="stat-cel atividades <?= $r["completa"] && $r["total"] > 0 ? "feita" : "" ?>">
-
-                                    <small>Atividades</small>
-
-                                    <b>
-
-                                        <?php if ($r["bloqueada"]): ?>
-
-                                            <svg class="ico">
-                                                <use href="#ico-cadeado" />
-                                            </svg>
-
-                                        <?php else: ?>
-
-                                            ✦ <?= $r["feitos"] ?>/<?= $r["total"] ?>
-
-                                        <?php endif; ?>
-
-                                    </b>
-
-                                </span>
-
-                                <?php if ($r["missao"] !== "nenhuma"): ?>
-
-                                    <span class="stat-cel missao <?= $r["missao"] ?>">
-
-                                        <small>Missão</small>
-
-                                        <b>
-
-                                            <?php if ($r["missao"] === "trancada"): ?>
-
-                                                <svg class="ico">
-                                                    <use href="#ico-cadeado" />
-                                                </svg>
-                                                Trancada
-
-                                            <?php elseif ($r["missao"] === "feita"): ?>
-
-                                                ✓ Concluída
-
-                                            <?php else: ?>
-
-                                                ✦ Disponível
-
-                                            <?php endif; ?>
-
-                                        </b>
-
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </span>
-
-                            <span class="info-prog" aria-hidden="true" style="width: <?= $r["bloqueada"] ? 0 : $pct ?>%"></span>
-
-                        </span>
-
-                    </button>
-
-                <?php endforeach; ?>
-
-            </div>
-
-        <?php else: ?>
-
-            <p class="vazio">
-                Nenhuma região disponível por enquanto. Volte em breve!
-            </p>
-
-        <?php endif; ?>
+        </div>
 
     </main>
 
@@ -444,8 +356,11 @@ $total_geral = array_sum(
         ) ?>
     </script>
 
-    <!-- JavaScript das regiões -->
+    <!-- JavaScript das regiões: ilhas 3D e modal (sem alterações) -->
     <script type="module" src="js/selecao-regioes.js?v=<?= versao_arquivo("js/selecao-regioes.js") ?>"></script>
+
+    <!-- JavaScript da interface: atalhos de teclado -->
+    <script type="module" src="js/regioes-ui.js?v=<?= versao_arquivo("js/regioes-ui.js") ?>"></script>
 
 </body>
 
