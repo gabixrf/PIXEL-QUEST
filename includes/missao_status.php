@@ -99,15 +99,11 @@ function status_missao(PDO $conexao, int $uid, int $regiao_id): ?array
     $alvo["concluida"] = $concluida;
     $alvo["tentativas"] = $tentativas;
 
-    // LIBERAÇÃO TEMPORÁRIA PARA TESTES
-    $teste_missao = ($regiao_id === 1);
-
+    // Libera a missão somente quando todas as atividades forem concluídas
     $alvo["liberada"] = $missao !== null
         && !$alvo["regiao_bloqueada"]
-        && (
-            $teste_missao
-            || $alvo["feitos"] >= $alvo["total"]
-        );
+        && $alvo["total"] > 0
+        && $alvo["feitos"] >= $alvo["total"];
 
     return $alvo;
 }
