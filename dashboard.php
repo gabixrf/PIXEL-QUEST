@@ -144,7 +144,7 @@ $regioes = [
 
                 <p class="subtitulo">SUA AVENTURA COMEÇA AQUI</p>
 
-                <h1>Olá, <?= e($nome) ?>!</h1>
+                <h1>Olá,<?= e($nome) ?>!</h1>
 
                 <p>
                     Prepare-se para explorar mundos, aprender programação

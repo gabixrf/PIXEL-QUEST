@@ -124,6 +124,23 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
                     card.querySelector('.pq-status').textContent = 'Concluída';
                     form.querySelectorAll('input').forEach(x => x.disabled = true);
                     btn.textContent = 'Concluída';
+
+                    // Avança sozinho para a próxima atividade pendente
+                    setTimeout(() => {
+                        let proxima = card.nextElementSibling;
+                        while (proxima && !proxima.matches('.pq-questao:not(.concluida)')) {
+                            proxima = proxima.nextElementSibling;
+                        }
+                        if (!proxima) {
+                            proxima = document.querySelector('.pq-exercicio:not(.concluido)');
+                        }
+                        if (proxima) {
+                            proxima.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }
+                    }, 1200);
                 } else {
                     btn.disabled = false;
                 }
@@ -156,7 +173,10 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
                     minimap: {
                         enabled: false
                     },
-                    scrollBeyondLastLine: false
+                    scrollBeyondLastLine: false,
+                    scrollbar: {
+                        alwaysConsumeMouseWheel: false
+                    }
                 });
                 editors.set(el.dataset.exercise, ed);
             });

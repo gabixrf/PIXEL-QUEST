@@ -1693,3 +1693,65 @@ body.pagina-regiao .rg-hero .rg-hero-img {
         will-change: auto;
     }
 }
+
+
+
+/* ======================================================
+   CONQUISTAS: mesmo layout do Perfil
+   (card à esquerda + janela com filtros e lista à direita)
+====================================================== */
+
+/* ---------- card da esquerda ---------- */
+
+.pq-trofeu-cq { display: grid; place-items: center; margin: 0 auto 26px; }
+.pq-resumo-cq .pq-medalha.enorme { --s: 92px; }
+
+.pq-resumo-cq .pq-proxima { margin: 12px 0 20px; padding: 14px 16px; gap: 14px; text-align: left; }
+.pq-resumo-cq .pq-proxima h3 { margin: 0 0 4px; font-size: 16px; }
+.pq-resumo-cq .pq-proxima p { font-size: 11px; line-height: 1.6; }
+.pq-resumo-cq .pq-objetivo-fim { margin: 12px 0 20px; font-size: 12px; line-height: 1.7; color: var(--suave); }
+.pq-resumo-cq .pq-botao { margin-top: 8px; }
+
+/* ---------- lista da direita ---------- */
+
+.pq-painel-cq .pq-lista {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    gap: 14px;
+    padding: 0;
+    margin-top: 24px;
+}
+
+.pq-painel-cq .pq-item { grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; padding: 16px 20px; }
+.pq-painel-cq .pq-item .pq-medalha.grande { --s: 60px; }
+.pq-painel-cq .pq-item h2 { font-size: 17px; margin-bottom: 6px; }
+.pq-painel-cq .pq-item p { font-size: 12px; line-height: 1.6; }
+
+.pq-painel-cq .pq-estado {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+
+/* desktop: o card cabe na tela junto com o resto, como no Perfil */
+@media (min-width: 1001px) and (min-height: 620px) {
+    .pq-resumo-cq .pq-medalha.enorme { --s: clamp(56px, 9vh, 92px); }
+    .pq-trofeu-cq { margin-bottom: clamp(12px, 2.4vh, 26px); }
+    .pq-resumo-cq .pq-proxima { margin: clamp(6px, 1.2vh, 12px) 0 clamp(10px, 2vh, 20px); padding: clamp(10px, 1.6vh, 14px) 16px; }
+    .pq-painel-cq .pq-lista { margin-top: clamp(14px, 2.6vh, 24px); }
+}
+
+/* celular */
+@media (max-width: 620px) {
+    .pq-painel-cq .pq-item { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 14px; }
+
+    .pq-painel-cq .pq-estado {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}

@@ -88,24 +88,6 @@
 .ilha:focus-visible .ilha-arte::before { opacity: 1; transform: scale(1.12); }
 .ilha.bloqueada .ilha-arte::before { opacity: .2; }
 
-/* trilha pontilhada ligando uma ilha à próxima */
-.ilha-arte::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 52%;
-    width: calc(100% + var(--gap));
-    height: 0;
-    border-top: 4px dotted rgba(61, 47, 140, .9);
-    z-index: -1;
-    visibility: visible;
-}
-
-.ilha:has(+ .ilha.livre) .ilha-arte::after { border-top-color: var(--ouro); }
-
-.ilha:last-child .ilha-arte::after,
-.ilha:nth-child(4n) .ilha-arte::after { display: none; }
-
 .ilha:focus-visible { outline: 3px solid var(--ouro); outline-offset: 4px; }
 
 /* Cadeado */
@@ -521,8 +503,6 @@ a:focus-visible { outline: 3px solid var(--ouro); outline-offset: 3px; }
         max-width: 760px;
         row-gap: 34px;
     }
-
-    .ilha-arte::after { display: none; }
 }
 
 @media (max-width: 560px) {
