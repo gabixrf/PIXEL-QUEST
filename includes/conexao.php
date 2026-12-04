@@ -1,9 +1,27 @@
+
 <?php
 
-$host = "localhost";
-$banco = "pixel-quest";
-$usuario = "root";
-$senha = "";
+$servidor = $_SERVER['SERVER_NAME'] ?? 'localhost';
+
+if ($servidor === 'localhost' || $servidor === '127.0.0.1') {
+
+    // CONEXÃO LOCAL - XAMPP
+    $host = "localhost";
+    $banco = "pixel-quest";
+    $usuario = "root";
+    $senha = "";
+
+} else {
+
+    // CONEXÃO ONLINE
+    $config = require __DIR__ . '/config.php';
+
+    $host = $config['host'];
+    $banco = $config['banco'];
+    $usuario = $config['usuario'];
+    $senha = $config['senha'];
+
+}
 
 try {
 
@@ -25,7 +43,7 @@ try {
 
 } catch (PDOException $erro) {
 
-    die("Erro ao conectar ao banco de dados: " . $erro->getMessage());
+    die("Erro ao conectar ao banco de dados.");
 
 }
 
