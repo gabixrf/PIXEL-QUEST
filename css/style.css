@@ -2554,226 +2554,410 @@ body.pagina-intro.saindo-pagina::after { animation: escurecer .45s steps(6) forw
 
 
 /* =====================================================
-   PIXEL QUEST - TELA DE HISTÓRIA (NARRATIVA CONTÍNUA)
-   Tudo é escopado em body.pagina-historia ou usa classes h-*.
+   PIXEL QUEST - TELA DE HISTÓRIA (cinematográfica: Three.js + Web Audio)
+   Tudo é escopado em .pagina-historia (classe do <body> de historia.php).
    Os @keyframes começam com "his-" para não colidir com os outros.
+   Sem esta classe, nenhuma regra abaixo se aplica a outras páginas.
 ===================================================== */
 
 html:has(body.pagina-historia) { background: #000000; }
 
-body.pagina-historia {
-    --aura: 172, 130, 255;
-    min-height: 100vh;
-    min-height: 100dvh;
+.pagina-historia {
+    --h-ouro: #ffd36b;
+    --h-ouro2: #ffb900;
+    --h-roxo: #a77bff;
+    --h-roxo2: #c4a5ff;
+    --h-roxo3: #7855e8;
+    --h-borda: #3b2a85;
+
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     background: #000000;
     color: #ece6ff;
     font-family: 'Roboto Mono', monospace;
-    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- PULAR (único botão, canto superior direito) ---------- */
+.pagina-historia [hidden] { display: none !important; }
 
-.h-pular {
+.pagina-historia .h-pular:focus-visible,
+.pagina-historia .h-som:focus-visible,
+.pagina-historia .h-card:focus-visible,
+.pagina-historia .h-final:focus-visible { outline: 3px solid var(--h-ouro2); outline-offset: 3px; }
+
+/* ---------- TOPO: SOM + PULAR ---------- */
+
+.pagina-historia .h-topo {
     position: fixed;
-    top: max(14px, env(safe-area-inset-top));
-    right: max(14px, env(safe-area-inset-right));
-    z-index: 10;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagina-historia .h-pular,
+.pagina-historia .h-som {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 8px 10px;
-    background: transparent;
-    color: #8f86a8;
-    border: 1px solid #3b2a85;
+    background: rgba(5, 3, 20, .45);
+    color: #9d94b8;
+    border: 1px solid var(--h-borda);
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
+    line-height: 1.2;
     letter-spacing: 1px;
+    text-decoration: none;
     cursor: pointer;
     transition: color .2s, border-color .2s, background-color .2s;
 }
 
-.h-pular:hover {
+.pagina-historia .h-pular:hover,
+.pagina-historia .h-som:hover {
     color: #ffffff;
-    border-color: #a77bff;
-    background: rgba(167, 123, 255, .15);
+    border-color: var(--h-roxo);
+    background: rgba(167, 123, 255, .18);
 }
 
-.h-pular:focus-visible,
-.h-escolhas button:focus-visible,
-.h-final:focus-visible { outline: 3px solid #ffb900; outline-offset: 3px; }
+.pagina-historia .h-som[data-estado="espera"] {
+    color: var(--h-ouro);
+    border-color: var(--h-ouro);
+    animation: his-pulsar 1.8s ease-in-out infinite;
+}
 
-/* ---------- COLUNA DA NARRATIVA (sem card, sem moldura) ---------- */
+.pagina-historia .h-som[data-estado="off"] { color: #6c6486; }
 
-.h-historia {
+/* ---------- PALCOS (3D e 2D) ---------- */
+
+.pagina-historia .h-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     width: 100%;
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 16vh max(22px, env(safe-area-inset-left)) 6vh max(22px, env(safe-area-inset-right));
+    height: 100%;
+    display: block;
 }
 
-.h-cena {
+.pagina-historia.h-sem3d .h-canvas { display: none; }
+
+.pagina-historia .h-carga {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8f86a8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-align: center;
+    animation: his-piscar 1.2s steps(2) infinite;
+}
+
+/* flash suave de corte (roxo; nunca vermelho, nunca tela cheia opaca) */
+.pagina-historia .h-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, #e9dcff 0, #a77bff 42%, rgba(120, 85, 232, 0) 78%);
+}
+
+.pagina-historia .h-flash.on { animation: his-flash .42s ease-out; }
+
+/* ---------- INTERFACE: texto, cards, conceito, botão ---------- */
+
+.pagina-historia .h-ui {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
+}
+
+/* escurece só o necessário para o texto ficar legível */
+.pagina-historia .h-ui::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(2, 2, 12, .86) 0, rgba(2, 2, 12, .55) 30%, rgba(2, 2, 12, 0) 58%);
+}
+
+.pagina-historia .h-ui[data-cena="0"]::before { background: none; }
+
+.pagina-historia .h-ui[data-cena="3"]::before {
+    background:
+        radial-gradient(ellipse at 50% 50%, rgba(10, 5, 28, .72) 0, rgba(10, 5, 28, .5) 60%, rgba(10, 5, 28, .18) 100%),
+        radial-gradient(ellipse at 50% 38%, rgba(255, 200, 90, .12) 0, rgba(255, 200, 90, 0) 60%);
+}
+
+.pagina-historia .h-ui[data-cena="4"]::before {
+    background: linear-gradient(to top, rgba(2, 1, 10, .8) 0, rgba(2, 1, 10, .45) 34%, rgba(2, 1, 10, 0) 62%);
+}
+
+.pagina-historia .h-bloco {
+    width: 100%;
+    max-width: 900px;
+    margin: auto auto 0;
+    padding: 70px max(20px, env(safe-area-inset-right)) max(5vh, calc(env(safe-area-inset-bottom) + 22px)) max(20px, env(safe-area-inset-left));
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: clamp(70px, 16vh, 150px);
 }
 
-.h-emoji,
-.h-palco,
-.h-capitulo,
-.h-escolhas {
-    opacity: 0;
-    transition: opacity 1s ease;
-}
-
-.h-emoji.visivel,
-.h-palco.visivel,
-.h-capitulo.visivel,
-.h-escolhas.visivel { opacity: 1; }
-
-.h-emoji {
-    margin-bottom: 20px;
-    font-size: clamp(34px, 7vw, 52px);
-    line-height: 1;
-    filter: drop-shadow(0 0 16px rgba(var(--aura), .6));
-}
-
-/* ---------- DESENHOS (pixel art preservada) ---------- */
-
-.h-palco {
-    --k: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    margin-bottom: 34px;
-}
-
-.sprite {
-    width: calc(var(--c) * var(--e) * var(--k));
-    max-width: 22vw;
-    height: auto;
-    image-rendering: pixelated;
-    filter: drop-shadow(0 0 14px rgba(var(--aura), .85));
-    animation: his-flutuar 3.4s calc(var(--i, 0) * -.8s) ease-in-out infinite;
-    transition: filter .4s, opacity .4s, scale .4s;
-}
-
-.h-palco:has(.sprite:only-child) .sprite { max-width: 40vw; }
-
-.sprite.cristalPartido { animation: his-flutuar 3.4s ease-in-out infinite, his-falhar 2.4s steps(1) infinite; }
-.sprite.caco { animation-duration: 2.2s; }
-.h-palco .caco:nth-child(1) { margin-bottom: 60px; }
-.h-palco .caco:nth-child(2) { margin-top: 50px; }
-.h-palco .caco:nth-child(4) { margin-bottom: 30px; }
-.h-palco .caco:nth-child(5) { margin-top: 60px; }
-.sprite.escolhido { scale: 1.25; filter: drop-shadow(0 0 20px #ffd36b); }
-.sprite.apagado { opacity: .3; filter: grayscale(1); }
-
-.h-palco.tremer { animation: his-tremer .6s 1s steps(8); }
+.pagina-historia .h-ui[data-cena="3"] .h-bloco { margin: auto; }
 
 /* ---------- TEXTO ---------- */
 
-.h-capitulo {
-    margin-bottom: 14px;
-    color: #8f86a8;
+.pagina-historia .h-narra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.pagina-historia .h-narra.on { opacity: 1; transform: none; }
+
+.pagina-historia .h-cap {
+    margin-bottom: 12px;
+    color: #9d94b8;
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
     letter-spacing: 3px;
+    text-shadow: 0 2px 10px #000;
 }
 
-.h-titulo {
-    min-height: 1.35em;
-    margin-bottom: 20px;
-    color: #ffd36b;
+.pagina-historia .h-titulo {
+    margin-bottom: 16px;
+    color: var(--h-ouro);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(16px, 4.2vw, 34px);
+    font-size: clamp(15px, 3.8vw, 30px);
     font-weight: 400;
     line-height: 1.4;
     text-shadow: 3px 3px 0 #3b2a85, 0 0 24px rgba(255, 211, 107, .3);
 }
 
-.h-texto {
-    max-width: 58ch;
-    color: #ece6ff;
-    font-size: clamp(14px, 1.7vw, 17px);
-    line-height: 1.9;
+.pagina-historia .h-texto,
+.pagina-historia .h-resposta {
+    max-width: 56ch;
+    color: #f1ecff;
+    font-size: clamp(13px, 1.7vw, 17px);
+    line-height: 1.85;
+    text-shadow: 0 2px 14px #000, 0 0 3px #000;
 }
 
-.h-texto:empty { display: none; }
-.h-resultado { margin-top: 22px; }
+.pagina-historia .h-pal {
+    display: inline-block;
+    animation: his-pal .8s var(--d, 0s) backwards;
+}
 
-.h-texto .w,
-.h-titulo .w { display: inline-block; white-space: nowrap; }
-
-.h-texto .w span,
-.h-titulo .w span { opacity: 0; }
-
-.h-texto .w span.on,
-.h-titulo .w span.on { opacity: 1; }
-
-/* cursor de digitação na última letra escrita */
-.w span.cur { box-shadow: 2px 0 0 #c4a5ff; }
-
-.h-hl {
+.pagina-historia .h-hl {
     font-style: normal;
     font-weight: 600;
-    color: #ffd36b;
-    text-shadow: 0 0 14px rgba(255, 211, 107, .45);
+    color: var(--h-ouro);
+    text-shadow: 0 0 14px rgba(255, 211, 107, .5), 0 2px 12px #000;
 }
 
-/* ---------- ESCOLHA (parte do conteúdo da história) ---------- */
+/* ---------- CENA 3: OS DOIS CARDS ---------- */
 
-.h-escolhas {
+.pagina-historia .h-escolhas {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 3vw, 32px);
+    width: min(820px, 100%);
+    margin-top: clamp(18px, 4vh, 34px);
+}
+
+.pagina-historia .h-escolhas.on {
+    display: grid;
+    animation: his-surgir .9s ease backwards;
+}
+
+.pagina-historia .h-card {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 26px;
-}
-
-.h-escolhas:empty { display: none; }
-
-.h-escolhas button {
-    flex: 1 1 220px;
-    max-width: 300px;
-    padding: 14px;
-    background: transparent;
-    color: #f1ecff;
-    border: 2px solid #7d5cc9;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    line-height: 1.6;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(18px, 3.6vh, 36px) clamp(14px, 2vw, 26px);
+    background: linear-gradient(160deg, rgba(48, 33, 108, .88), rgba(14, 10, 42, .94));
+    color: #f4efff;
+    border: 3px solid #7d5cc9;
+    box-shadow: 0 0 0 3px #12082e, 0 8px 0 3px #1a0f45, 0 0 44px rgba(255, 211, 107, .14);
+    font-family: inherit;
+    text-align: center;
     cursor: pointer;
-    transition: background-color .2s, border-color .2s, color .2s, opacity .3s;
+    pointer-events: auto;
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s, filter .45s, border-color .2s, box-shadow .3s;
 }
 
-.h-escolhas button:hover:not(:disabled) { border-color: #ffd36b; background: rgba(255, 211, 107, .1); }
-.h-escolhas button:disabled { cursor: default; opacity: .35; }
-.h-escolhas button.escolhida { opacity: 1; border-color: #ffd36b; color: #ffd36b; }
+.pagina-historia .h-card-ico {
+    margin-bottom: 14px;
+    font-size: clamp(34px, 6vw, 58px);
+    line-height: 1;
+    color: var(--h-ouro);
+    filter: drop-shadow(0 0 14px rgba(255, 211, 107, .65));
+}
 
-/* ---------- FINAL (aparece só quando a história termina) ---------- */
+.pagina-historia .h-card-tit {
+    color: var(--h-ouro);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(11px, 1.5vw, 15px);
+    line-height: 1.6;
+}
 
-.h-fim {
+.pagina-historia .h-card-sub {
+    margin-top: 12px;
+    color: #d6cbff;
+    font-size: clamp(11px, 1.25vw, 13px);
+    line-height: 1.7;
+}
+
+.pagina-historia .h-card-tecla {
+    margin-top: 16px;
+    padding: 5px 9px;
+    border: 2px solid #5a43b8;
+    color: var(--h-roxo2);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+}
+
+@media (hover: hover) {
+    .pagina-historia .h-card:hover:not(:disabled) {
+        transform: translateY(-6px);
+        border-color: var(--h-ouro);
+        box-shadow: 0 0 0 3px #12082e, 0 8px 0 3px #1a0f45, 0 0 54px rgba(255, 211, 107, .4);
+    }
+}
+
+.pagina-historia .h-card:focus-visible { transform: translateY(-6px); border-color: var(--h-ouro); }
+.pagina-historia .h-card:disabled { cursor: default; }
+
+.pagina-historia .h-card.escolhido {
+    transform: scale(1.07) translateY(-4px);
+    border-color: var(--h-ouro);
+    box-shadow: 0 0 0 3px #3b2a00, 0 8px 0 3px #1a0f45, 0 0 64px rgba(255, 211, 107, .6);
+}
+
+.pagina-historia .h-card.recuado {
+    transform: scale(.86);
+    opacity: .28;
+    filter: grayscale(.8) blur(1px);
+}
+
+.pagina-historia .h-resposta {
+    display: none;
+    margin-top: 22px;
+    color: var(--h-ouro);
+    font-weight: 600;
+}
+
+.pagina-historia .h-resposta.on { display: block; }
+
+/* ---------- CENA 4: CONCEITO DE CADA ILHA ---------- */
+
+.pagina-historia .h-conceito {
+    --cor: #c4a5ff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px clamp(16px, 4vw, 34px);
+    background: rgba(4, 2, 16, .62);
+    border-top: 3px solid var(--cor);
+    border-bottom: 3px solid var(--cor);
+    box-shadow: 0 0 40px rgba(0, 0, 0, .6);
+}
+
+.pagina-historia .h-conceito.on {
     display: flex;
-    justify-content: center;
-    padding: 0 20px max(18vh, env(safe-area-inset-bottom));
+    animation: his-corte .36s steps(5) backwards;
 }
 
-.h-final {
-    padding: 10px 14px;
+.pagina-historia .h-conceito-reg {
+    color: var(--cor);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 1.5vw, 11px);
+    letter-spacing: 2px;
+}
+
+.pagina-historia .h-conceito-pal {
     color: #ffffff;
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(11px, 2.6vw, 14px);
-    letter-spacing: .1em;
-    text-shadow: 2px 2px 0 #2a1f6b;
-    animation: his-piscar 1.2s steps(2) infinite;
+    font-size: clamp(18px, 6vw, 44px);
+    font-weight: 400;
+    line-height: 1.3;
+    text-shadow: 3px 3px 0 var(--cor), 0 0 26px var(--cor);
 }
 
-.h-final:hover { color: #ffd36b; }
-.h-final::before { content: "\25B6\00a0"; color: #ffd36b; }
+.pagina-historia .h-conceito-sub {
+    color: #ece6ff;
+    font-size: clamp(12px, 1.8vw, 17px);
+    line-height: 1.6;
+}
+
+/* ---------- CENA 5: BOTÃO COMEÇAR ---------- */
+
+.pagina-historia .h-final {
+    display: inline-block;
+    margin-top: clamp(20px, 4.5vh, 36px);
+    padding: 16px 34px;
+    background: var(--h-ouro2);
+    color: #2e2300;
+    border: 3px solid #ffcf40;
+    box-shadow: 0 6px 0 #b37f00, 0 0 40px rgba(255, 185, 0, .45);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(14px, 3.2vw, 20px);
+    letter-spacing: .12em;
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: background-color .15s, transform .1s, box-shadow .1s;
+}
+
+.pagina-historia .h-final::before { content: "\25B6\00a0"; }
+
+.pagina-historia .h-final.on {
+    opacity: 1;
+    animation: his-surgir .9s ease backwards, his-brilho 1.8s ease-in-out .9s infinite;
+}
+
+.pagina-historia .h-final:hover { background: var(--h-ouro); transform: translateY(-3px); box-shadow: 0 9px 0 #b37f00, 0 0 54px rgba(255, 185, 0, .6); }
+.pagina-historia .h-final:active { transform: translateY(5px); box-shadow: 0 1px 0 #b37f00, 0 0 30px rgba(255, 185, 0, .4); }
+
+.pagina-historia .h-noscript {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    background: #000000;
+}
+
+.pagina-historia .h-noscript a { color: var(--h-roxo2); font-size: 16px; }
 
 /* ---------- SAÍDA ---------- */
 
-body.pagina-historia::after {
+.pagina-historia::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -2783,52 +2967,254 @@ body.pagina-historia::after {
     pointer-events: none;
 }
 
-body.pagina-historia.saindo::after { animation: his-escurecer .45s steps(6) forwards; }
+.pagina-historia.saindo::after { animation: his-escurecer .38s steps(6) forwards; }
+
+/* aba oculta: congela também as animações CSS */
+.pagina-historia.h-pausado *,
+.pagina-historia.h-pausado *::before,
+.pagina-historia.h-pausado *::after { animation-play-state: paused !important; }
+
+/* ---------- PALCO 2D ALTERNATIVO (sem WebGL / sem Three.js / movimento reduzido) ---------- */
+
+.pagina-historia .h-fb {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    background: #02030a;
+}
+
+.pagina-historia .h-fb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, rgba(255, 200, 90, .38) 0, rgba(255, 200, 90, 0) 66%);
+    opacity: 0;
+    transition: opacity 1.2s;
+}
+
+.pagina-historia .h-fb[data-cena="3"]::after { opacity: 1; }
+
+.pagina-historia .h-fb-estrelas {
+    position: absolute;
+    inset: 0;
+    background: url("../imagens/galaxia-historia.png") center / cover no-repeat;
+    opacity: .8;
+    image-rendering: pixelated;
+}
+
+.pagina-historia .h-fb-mapa {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: min(92vw, 112vh);
+    aspect-ratio: 1376 / 768;
+    transform: translate(-50%, -50%) perspective(1100px) rotateX(36deg);
+    transform-style: preserve-3d;
+}
+
+.pagina-historia .h-fb-mapa-img {
+    position: absolute;
+    inset: 0;
+    background: url("../imagens/mapa-mundo.png") center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    box-shadow: 0 0 60px rgba(167, 123, 255, .4);
+    transition: filter 1.8s ease;
+    animation: his-fb-respira 9s ease-in-out infinite;
+}
+
+.pagina-historia .h-fb[data-fase="quebrado"] .h-fb-mapa-img { filter: brightness(.22) saturate(.5); }
+.pagina-historia .h-fb[data-cena="3"] .h-fb-mapa-img { filter: brightness(.62) sepia(.55) saturate(1.5) hue-rotate(-10deg); }
+.pagina-historia .h-fb[data-fase="final"] .h-fb-mapa-img { filter: none; }
+
+.pagina-historia .h-fb-cristal,
+.pagina-historia .h-fb-caco {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    image-rendering: pixelated;
+    transform: translate(-50%, -50%) rotateX(-36deg);
+}
+
+.pagina-historia .h-fb-cristal {
+    width: min(9vw, 13vh);
+    min-width: 46px;
+    filter: drop-shadow(0 0 14px #a77bff);
+    animation: his-fb-flutua 3.4s ease-in-out infinite;
+}
+
+.pagina-historia .h-fb-mapa.rachando .h-fb-cristal {
+    filter: drop-shadow(0 0 22px #ffffff);
+    animation: his-fb-treme .1s steps(2) infinite;
+}
+
+.pagina-historia .h-fb-mapa.quebrou .h-fb-cristal { opacity: 0; transition: opacity .4s .5s; }
+.pagina-historia .h-fb[data-fase="final"] .h-fb-mapa.quebrou .h-fb-cristal { opacity: .6; transition: opacity 1s; filter: drop-shadow(0 0 22px #c4a5ff); }
+
+.pagina-historia .h-fb-caco {
+    width: min(4vw, 6vh);
+    min-width: 22px;
+    opacity: 0;
+    filter: drop-shadow(0 0 8px #a77bff);
+    transition: left 1.8s cubic-bezier(.2, .8, .2, 1), top 1.8s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+}
+
+.pagina-historia .h-fb-mapa.quebrou .h-fb-caco { opacity: 1; left: var(--cx); top: var(--cy); }
+.pagina-historia .h-fb-caco[data-i="1"] { transition-delay: .1s; }
+.pagina-historia .h-fb-caco[data-i="2"] { transition-delay: .2s; }
+.pagina-historia .h-fb-caco[data-i="3"] { transition-delay: .3s; }
+
+.pagina-historia .h-fb[data-fase="final"] .h-fb-caco {
+    filter: drop-shadow(0 0 14px var(--cor)) drop-shadow(0 0 28px var(--cor));
+    animation: his-fb-flutua 2.6s ease-in-out infinite;
+}
+
+.pagina-historia .h-fb-onda {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10%;
+    aspect-ratio: 1;
+    border: 3px solid #e9dcff;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.2);
+}
+
+.pagina-historia .h-fb-mapa.quebrou .h-fb-onda { animation: his-fb-onda 1s ease-out; }
+
+/* túnel: raios roxos girando e correndo para a câmera */
+.pagina-historia .h-fb-tunel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #12062e 0, #02010a 72%);
+    transition: opacity .25s;
+}
+
+.pagina-historia .h-fb[data-tunel="1"] .h-fb-tunel { opacity: 1; }
+.pagina-historia .h-fb[data-tunel="1"] .h-fb-mapa { visibility: hidden; }
+
+.pagina-historia .h-fb-tunel i {
+    position: absolute;
+    inset: -50%;
+    -webkit-mask-image: radial-gradient(circle, transparent 5%, #000 55%);
+    mask-image: radial-gradient(circle, transparent 5%, #000 55%);
+}
+
+.pagina-historia .h-fb-tunel i:nth-child(1) {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(167, 123, 255, 0) 0 5deg, rgba(167, 123, 255, .8) 5.4deg 5.9deg, rgba(167, 123, 255, 0) 6.3deg 13deg);
+    animation: his-fb-gira 7s linear infinite, his-fb-corre .8s linear infinite;
+}
+
+.pagina-historia .h-fb-tunel i:nth-child(2) {
+    background: repeating-conic-gradient(from 3deg at 50% 50%, rgba(196, 165, 255, 0) 0 8deg, rgba(196, 165, 255, .7) 8.3deg 8.7deg, rgba(120, 85, 232, 0) 9deg 19deg);
+    animation: his-fb-gira 11s linear infinite reverse, his-fb-corre 1.2s linear .3s infinite;
+}
+
+.pagina-historia .h-fb-ilha {
+    --cor: #c4a5ff;
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: min(86vw, 62vh);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: center / cover no-repeat;
+    image-rendering: pixelated;
+    border: 4px solid var(--cor);
+    box-shadow: 0 0 0 4px #0a0420, 0 0 64px var(--cor);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.pagina-historia .h-fb-ilha.on { opacity: 1; visibility: visible; animation: his-fb-corte .36s steps(5) backwards; }
 
 /* ---------- ANIMAÇÕES ---------- */
 
-@keyframes his-flutuar   { 50% { transform: translateY(-8px); } }
-@keyframes his-piscar    { 50% { opacity: 0; } }
-@keyframes his-escurecer { to { opacity: 1; } }
-
-@keyframes his-falhar {
-    0%, 80%, 100% { opacity: 1; }
-    84% { opacity: .35; }
-    90% { opacity: .9; }
-    94% { opacity: .5; }
+@keyframes his-pal {
+    from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
 }
-
-@keyframes his-tremer {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-8px, 3px); }
-    40% { transform: translate(7px, -4px); }
-    60% { transform: translate(-5px, -2px); }
-    80% { transform: translate(4px, 3px); }
+@keyframes his-surgir {
+    from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes his-corte {
+    from { opacity: 0; transform: scale(1.18); }
+}
+@keyframes his-flash {
+    0% { opacity: .5; }
+    100% { opacity: 0; }
+}
+@keyframes his-piscar { 50% { opacity: .15; } }
+@keyframes his-pulsar { 50% { opacity: .45; } }
+@keyframes his-escurecer { to { opacity: 1; } }
+@keyframes his-brilho {
+    50% { box-shadow: 0 6px 0 #b37f00, 0 0 70px rgba(255, 211, 107, .85); }
+}
+@keyframes his-fb-respira { 50% { transform: scale(1.015); } }
+@keyframes his-fb-flutua {
+    50% { transform: translate(-50%, calc(-50% - 10px)) rotateX(-36deg); }
+}
+@keyframes his-fb-treme {
+    0% { transform: translate(calc(-50% - 3px), -50%) rotateX(-36deg); }
+    100% { transform: translate(calc(-50% + 3px), calc(-50% + 2px)) rotateX(-36deg); }
+}
+@keyframes his-fb-onda {
+    0% { opacity: .9; transform: translate(-50%, -50%) scale(.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(9); }
+}
+@keyframes his-fb-gira { to { transform: rotate(360deg); } }
+@keyframes his-fb-corre {
+    0% { scale: .7; opacity: .2; }
+    60% { opacity: 1; }
+    100% { scale: 1.6; opacity: 0; }
+}
+@keyframes his-fb-corte {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
 }
 
 /* ---------- RESPONSIVO ---------- */
 
-@media (max-width: 600px) {
-    .h-historia { padding-top: 14vh; }
-    .h-pular { font-size: 8px; padding: 7px 9px; }
-    .h-palco { --k: .6; gap: 12px; margin-bottom: 26px; }
-    .h-palco .caco:nth-child(1) { margin-bottom: 36px; }
-    .h-palco .caco:nth-child(2) { margin-top: 30px; }
-    .h-palco .caco:nth-child(4) { margin-bottom: 18px; }
-    .h-palco .caco:nth-child(5) { margin-top: 36px; }
-    .h-capitulo { font-size: 8px; letter-spacing: 2px; }
-    .h-escolhas button { flex-basis: 100%; max-width: none; }
+@media (max-width: 640px) {
+    .pagina-historia .h-escolhas { grid-template-columns: 1fr; width: min(380px, 100%); gap: 12px; }
+    .pagina-historia .h-card { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 14px; padding: 14px; }
+    .pagina-historia .h-card-ico { margin-bottom: 0; font-size: 34px; }
+    .pagina-historia .h-card-tit { flex: 1 1 60%; text-align: left; font-size: 11px; }
+    .pagina-historia .h-card-sub { flex: 1 1 100%; margin-top: 10px; font-size: 11px; }
+    .pagina-historia .h-card-tecla { display: none; }
+    .pagina-historia .h-card.escolhido { transform: scale(1.03); }
+    .pagina-historia .h-card.recuado { transform: scale(.94); }
+    .pagina-historia .h-pular,
+    .pagina-historia .h-som { padding: 7px 8px; font-size: 8px; }
+    .pagina-historia .h-cap { font-size: 8px; letter-spacing: 2px; }
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
-    .h-historia { padding-top: 70px; }
-    .h-palco { --k: .5; }
+    .pagina-historia .h-bloco { padding-top: 54px; padding-bottom: 14px; }
+    .pagina-historia .h-titulo { margin-bottom: 8px; }
+    .pagina-historia .h-card { padding: 10px 14px; }
+    .pagina-historia .h-card-sub,
+    .pagina-historia .h-card-tecla { display: none; }
+    .pagina-historia .h-card-ico { font-size: 28px; margin-bottom: 6px; }
+    .pagina-historia .h-escolhas { margin-top: 12px; }
+    .pagina-historia .h-fb-mapa { top: 48%; }
 }
+
+/* ---------- MOVIMENTO REDUZIDO ---------- */
 
 @media (prefers-reduced-motion: reduce) {
     .pagina-historia *,
     .pagina-historia *::before,
-    .pagina-historia *::after { animation: none !important; transition: none !important; }
+    .pagina-historia *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .pagina-historia .h-flash { display: none; }
+    .pagina-historia .h-fb-tunel i { transform: none; }
 }
 
 
