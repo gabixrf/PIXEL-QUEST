@@ -1,5 +1,6 @@
+
 <?php
-// Imagem da cena da tela inicial (quadrada, 1:1). Troque aqui se o nome for outro.
+// Imagem da cena da tela inicial
 $cena = 'imagens/intro-scene.png';
 ?>
 <!DOCTYPE html>
@@ -9,6 +10,10 @@ $cena = 'imagens/intro-scene.png';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#03050f">
+
+    <!-- CONFIGURAÇÕES DO PWA -->
+    <link rel="manifest" href="/manifest.json"> 
+    <link rel="icon" type="image/png" href="/imagens/icon-192.png">
 
     <title>PIXEL QUEST</title>
 
@@ -20,9 +25,14 @@ $cena = 'imagens/intro-scene.png';
         <style>
             .loader { display: none; }
             body.carregando { overflow: auto; }
-            .tela-inicial .simbolo-topo, .tela-inicial .linha-decorativa, .tela-inicial .subtitulo,
-            .tela-inicial .pixel, .tela-inicial .quest, .tela-inicial .botao-start,
-            .tela-inicial .indicacao, .botao-som { opacity: 1; }
+            .tela-inicial .simbolo-topo,
+            .tela-inicial .linha-decorativa,
+            .tela-inicial .subtitulo,
+            .tela-inicial .pixel,
+            .tela-inicial .quest,
+            .tela-inicial .botao-start,
+            .tela-inicial .indicacao,
+            .botao-som { opacity: 1; }
         </style>
     </noscript>
 </head>
@@ -45,17 +55,26 @@ $cena = 'imagens/intro-scene.png';
         <div class="vinheta"></div>
     </div>
 
-    <!-- ========== LOADING (só a legenda; a travessia é desenhada sobre a própria cena) ========== -->
-    <div class="loader" id="loader" role="status" aria-label="Carregando o reino de Asteria">
+    <!-- ========== LOADING ========== -->
+    <div class="loader" id="loader" role="status"
+         aria-label="Carregando o reino de Asteria">
         <div class="lc-base">
-            <p class="lc-legenda"><span class="lc-etapa">ETAPA <b id="lv">1</b>/6</span> <span id="legenda">Acordando o reino de Asteria</span></p>
+            <p class="lc-legenda">
+                <span class="lc-etapa">ETAPA <b id="lv">1</b>/6</span>
+                <span id="legenda">Acordando o reino de Asteria</span>
+            </p>
             <p class="dica" id="dica"></p>
         </div>
-        <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
+        <div class="barra" role="progressbar"
+             aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" hidden></div>
     </div>
 
     <!-- ========== SOM ========== -->
-    <button class="botao-som" id="botaoSom" type="button" aria-pressed="true">♪ SOM: LIGADO</button>
+    <button class="botao-som" id="botaoSom"
+            type="button" aria-pressed="true">
+        ♪ SOM: LIGADO
+    </button>
 
     <!-- ========== TELA INICIAL ========== -->
     <main class="tela-inicial">
@@ -79,9 +98,13 @@ $cena = 'imagens/intro-scene.png';
 
             <div class="slot-start" id="slotStart"></div>
 
-            <p class="frase" id="frase">A jornada começa com uma lógica.</p>
+            <p class="frase" id="frase">
+                A jornada começa com uma lógica.
+            </p>
 
-            <a href="historia.php" class="botao-start" id="botaoStart">
+            <a href="historia.php"
+               class="botao-start"
+               id="botaoStart">
                 [ START ]
             </a>
 
@@ -92,6 +115,21 @@ $cena = 'imagens/intro-scene.png';
         </section>
 
     </main>
+
+    <!-- ========== REGISTRO DO PWA ========== -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(() => {
+                        console.log('Pixel Quest PWA ativado!');
+                    })
+                    .catch((erro) => {
+                        console.error('Erro no PWA:', erro);
+                    });
+            });
+        }
+    </script>
 
 </body>
 </html>

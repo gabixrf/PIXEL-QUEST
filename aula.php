@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . "/includes/conexao.php";
 require_once __DIR__ . "/includes/conteudo.php";
+require_once __DIR__ . "/includes/pq_nav.php";
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.php");
     exit;
@@ -26,6 +27,11 @@ $questoes = $st->fetchAll();
 $st = $conexao->prepare("SELECT e.*,(p.concluido=1) AS concluido FROM exercicios e LEFT JOIN progresso p ON p.exercicio_id=e.id AND p.usuario_id=? WHERE e.aula_id=? AND e.ativo=1 ORDER BY e.ordem");
 $st->execute([$uid, $id]);
 $exercicios = $st->fetchAll();
+$stNav = $conexao->prepare("SELECT nome, usuario FROM usuarios WHERE id = ? LIMIT 1");
+$stNav->execute([$uid]);
+$uNav = $stNav->fetch();
+$nomeNav = $uNav ? (trim((string)$uNav["nome"]) !== "" ? $uNav["nome"] : $uNav["usuario"]) : "";
+$inicial = mb_strtoupper(mb_substr((string)$nomeNav, 0, 1));
 $unidades = count($questoes) + count($exercicios);
 $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) + count(array_filter($exercicios, fn($e) => (int)$e["concluido"] === 1));
 ?>
@@ -37,14 +43,11 @@ $feitas = count(array_filter($questoes, fn($q) => (int)$q["concluida"] === 1)) +
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PIXEL QUEST | <?= htmlspecialchars($aula["titulo"], ENT_QUOTES, "UTF-8") ?></title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/aula.css">
+    <link rel="stylesheet" href="css/aula.css?v=<?= (int) @filemtime(__DIR__ . "/css/aula.css") ?>">
 </head>
 
-<body class="pagina-dashboard">
-    <header class="cabecalho-dashboard">
-        <h2>PIXEL QUEST</h2>
-        <nav><a href="dashboard.php">Início</a><a href="regioes.php">Regiões</a><a href="php/logout.php">Sair</a></nav>
-    </header>
+<body class="pagina-dashboard pagina-aula">
+    <?php pq_nav('regioes', $inicial); ?>
     <main class="pq-aula">
         <div class="pq-caminho"><a href="regiao.php?id=<?= (int)$aula["regiao_id"] ?>">← <?= htmlspecialchars($aula["nome_regiao"], ENT_QUOTES, "UTF-8") ?></a><span><?= $unidades ? "$feitas de $unidades atividades concluídas" : "Aula em preparação" ?></span></div>
         <header class="pq-aula-cabecalho">

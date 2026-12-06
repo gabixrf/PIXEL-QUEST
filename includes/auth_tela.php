@@ -1,5 +1,5 @@
 <?php
-// Tela única de login e cadastro. Quem inclui define $modo = "login" ou "cadastro".
+// define $modo = "login" ou "cadastro".
 
 $cadastro = ($modo ?? "login") === "cadastro";
 

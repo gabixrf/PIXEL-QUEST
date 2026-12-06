@@ -932,7 +932,7 @@ function luzes(ilha) {
     const sol = new THREE.DirectionalLight(frio ? 0x9db4ff : 0xfff1d6, frio ? 1.2 : 2.7);
     sol.position.set(-5.5, 9, 6.5);
     sol.castShadow = true;
-    sol.shadow.mapSize.set(1024, 1024);
+    sol.shadow.mapSize.set(512, 512);
     const c = sol.shadow.camera;
     c.left = -5; c.right = 5; c.top = 5.5; c.bottom = -4.5; c.near = 2; c.far = 26;
     sol.shadow.bias = -.0006;
@@ -1030,11 +1030,11 @@ async function iniciarCena() {
     TEX.sombra = texRadial([[0, "rgba(0,0,0,.5)"], [.6, "rgba(0,0,0,.2)"], [1, "rgba(0,0,0,0)"]]);
     TEX.caverna = texRadial([[0, "#02010a"], [.6, "#0a0420"], [1, "#2a1366"]]);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.autoClear = false;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -1046,10 +1046,15 @@ async function iniciarCena() {
     palco.prepend(canvas);
 
     const ilhas = [];
-    palco.querySelectorAll(".ilha").forEach((botao, i) => {
+    // Constrói uma ilha por vez, soltando a thread entre elas: a página não trava
+    // e cada ilha aparece assim que fica pronta.
+    async function construirTodas() {
+      const botoesIlha = [...palco.querySelectorAll(".ilha")];
+      for (let i = 0; i < botoesIlha.length; i++) {
+        const botao = botoesIlha[i];
         const regiao = regioes.find(r => r.id === Number(botao.dataset.id));
         const arte = botao.querySelector("[data-ilha]");
-        if (!regiao || !arte) return;
+        if (!regiao || !arte) continue;
         const ilha = construirIlha(regiao);
         const I = {
             regiao, botao, arte, ilha, cena: ilha.cena, raiz: ilha.raiz,
@@ -1062,7 +1067,9 @@ async function iniciarCena() {
         botao.addEventListener("focus", liga);
         botao.addEventListener("blur", desliga);
         ilhas.push(I);
-    });
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
 
     function ajustarCamera(I, aspecto) {
         I.aspecto = aspecto;
@@ -1076,7 +1083,7 @@ async function iniciarCena() {
     }
 
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let mx = 0, my = 0, larg = 0, alt = 0, pronto = false;
+    let mx = 0, my = 0, larg = 0, alt = 0, pronto = false, ultimo = 0;
     window.addEventListener("pointermove", e => {
         mx = e.clientX / window.innerWidth * 2 - 1;
         my = e.clientY / window.innerHeight * 2 - 1;
@@ -1091,6 +1098,8 @@ async function iniciarCena() {
     function quadro(ms) {
         requestAnimationFrame(quadro);
         if (painel && painel.open) return;   // modal aberto: economiza processamento
+        if (ms - ultimo < 33) return;        // limita a ~30 fps
+        ultimo = ms;
 
         const t = ms / 1000;
         const rc = canvas.getBoundingClientRect();
@@ -1132,6 +1141,7 @@ async function iniciarCena() {
     }
 
     requestAnimationFrame(quadro);
+    construirTodas();
 }
 
 // =====================================================================

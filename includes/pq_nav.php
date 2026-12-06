@@ -1,11 +1,4 @@
 <?php
-/**
- * PIXEL QUEST - navbar compartilhada (perfil.php e conquistas.php).
- * Mesmo visual da navbar do dashboard.
- *
- * Uso:  pq_nav('perfil', $inicial);      // $inicial é opcional
- * $ativo: 'inicio' | 'regioes' | 'perfil' | 'conquistas'
- */
 
 require_once __DIR__ . '/pq_icones.php';
 

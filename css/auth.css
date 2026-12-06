@@ -15,12 +15,40 @@ body.tela-auth {
     color: #fff;
     font-family: 'Roboto Mono', monospace;
 
-    background-color: #050817;
+    background-color: #000;
     background-image:
-        linear-gradient(rgba(5, 8, 23, .65), rgba(5, 8, 23, .86)),
-        url('../imagens/galaxia-historia.png');
-    background-size: cover;
-    background-position: center;
+        radial-gradient(ellipse 60% 45% at 78% 0%, rgba(120, 85, 232, .20), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 8% 18%, rgba(60, 200, 220, .07), transparent 70%),
+        radial-gradient(ellipse 55% 35% at 50% 100%, rgba(255, 122, 198, .07), transparent 70%),
+        linear-gradient(#000000, #010003 70%, #05030d);
+    background-attachment: fixed;
+}
+
+/* Estrelas do fundo (mesma ideia do dashboard e do admin) */
+
+body.tela-auth::before,
+body.tela-auth::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* estrelas pequenas, paradas */
+body.tela-auth::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff'%3E%3Crect x='90' y='46' width='3' height='3' fill-opacity='.7'/%3E%3Crect x='20' y='26' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='157' y='22' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='30' y='119' width='3' height='3' fill-opacity='.35'/%3E%3Crect x='69' y='31' width='3' height='3' fill-opacity='.35'/%3E%3Crect x='219' y='152' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='169' y='168' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='157' y='109' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='19' y='150' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='115' y='44' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='86' y='151' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='156' y='154' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='32' y='148' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='23' y='166' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='182' y='144' width='3' height='3' fill-opacity='.5'/%3E%3Crect x='127' y='157' width='3' height='3' fill-opacity='.5'/%3E%3Crect x='84' y='71' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='207' y='70' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='84' y='142' width='3' height='3' fill-opacity='.5'/%3E%3Crect x='194' y='122' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='26' y='38' width='3' height='3' fill-opacity='.35'/%3E%3Crect x='201' y='95' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='115' y='18' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='154' y='210' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='185' y='97' width='3' height='3' fill-opacity='.7'/%3E%3Crect x='212' y='124' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='77' y='129' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='195' y='187' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='155' y='182' width='3' height='3' fill-opacity='.5'/%3E%3Crect x='191' y='106' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='126' y='98' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='37' y='134' width='2' height='2' fill-opacity='.35'/%3E%3Crect x='204' y='81' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='71' y='109' width='3' height='3' fill-opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* estrelas em cruz, piscam devagar */
+body.tela-auth::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' shape-rendering='crispEdges'%3E%3Cg fill='%23c4b5fd'%3E%3Crect x='53' y='95' width='2' height='6'/%3E%3Crect x='51' y='97' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23c4b5fd'%3E%3Crect x='241' y='215' width='2' height='6'/%3E%3Crect x='239' y='217' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23ffd36b'%3E%3Crect x='293' y='152' width='2' height='6'/%3E%3Crect x='291' y='154' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%237de3ff'%3E%3Crect x='82' y='230' width='2' height='6'/%3E%3Crect x='80' y='232' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23c4b5fd'%3E%3Crect x='293' y='152' width='2' height='6'/%3E%3Crect x='291' y='154' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23ffd36b'%3E%3Crect x='224' y='193' width='2' height='6'/%3E%3Crect x='222' y='195' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23ff7ac6'%3E%3Crect x='206' y='128' width='2' height='6'/%3E%3Crect x='204' y='130' width='6' height='2'/%3E%3C/g%3E%3Cg fill='%23c4b5fd'%3E%3Crect x='89' y='52' width='2' height='6'/%3E%3Crect x='87' y='54' width='6' height='2'/%3E%3C/g%3E%3C/svg%3E");
+    animation: ceuPiscar 6s ease-in-out infinite alternate;
+}
+
+@keyframes ceuPiscar {
+    from { opacity: .25; }
+    to   { opacity: .9; }
 }
 
 a { text-decoration: none; }
@@ -29,14 +57,15 @@ a { text-decoration: none; }
 
 .auth-caixa {
     position: relative;
+    z-index: 1;
     width: min(920px, 100%);
     height: 670px;
     overflow: hidden;
 
-    background: #10172b;
-    border: 1px solid #343b63;
+    background: #0e0929;
+    border: 1px solid #3d2f8c;
     border-radius: 26px;
-    box-shadow: 0 0 55px rgba(112, 75, 255, .24);
+    box-shadow: 0 0 55px rgba(120, 85, 232, .25);
 }
 
 /* Formulários (ficam na metade direita; no cadastro vão para a esquerda) */
@@ -65,7 +94,7 @@ a { text-decoration: none; }
 .auth-caixa.ativo .form-box.login { visibility: hidden; }
 
 .form-box .subtitulo {
-    color: #a78bfa;
+    color: #ffd36b;
     font-size: 10px;
     letter-spacing: 2px;
     margin-bottom: 12px;
@@ -91,15 +120,15 @@ a { text-decoration: none; }
 .campo label {
     display: block;
     margin-bottom: 6px;
-    color: #d8dcef;
+    color: #ddd6f4;
     font-size: 12px;
 }
 
 .campo input {
     width: 100%;
     padding: 12px 42px 12px 14px;
-    background: #080e20;
-    border: 1px solid #343b63;
+    background: #07041a;
+    border: 1px solid #3d2f8c;
     border-radius: 8px;
     color: #fff;
     font-family: inherit;
@@ -108,14 +137,14 @@ a { text-decoration: none; }
     transition: .3s;
 }
 
-.campo input::placeholder { color: #6c738a; }
+.campo input::placeholder { color: #6c6396; }
 
 .campo input:focus {
-    border-color: #a78bfa;
-    box-shadow: 0 0 10px rgba(167, 139, 250, .3);
+    border-color: #b9a4ff;
+    box-shadow: 0 0 10px rgba(185, 164, 255, .3);
 }
 
-.campo input:user-invalid { border-color: #ff8fa3; }
+.campo input:user-invalid { border-color: #ff9ba9; }
 
 .campo .icone {
     position: absolute;
@@ -124,7 +153,7 @@ a { text-decoration: none; }
     width: 17px;
     height: 17px;
     fill: none;
-    stroke: #a78bfa;
+    stroke: #b9a4ff;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -137,18 +166,18 @@ a { text-decoration: none; }
     padding: 15px;
     border: 0;
     border-radius: 10px;
-    background: linear-gradient(90deg, #7855e8, #a78bfa);
-    color: #fff;
+    background: linear-gradient(90deg, #ffb900, #ffd36b);
+    color: #1a1000;
     font-family: 'Press Start 2P', monospace;
     font-size: 10px;
     cursor: pointer;
-    box-shadow: 0 0 18px rgba(120, 85, 232, .35);
+    box-shadow: 0 0 18px rgba(255, 185, 0, .30);
     transition: .3s;
 }
 
 .auth-botao:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 26px rgba(150, 120, 255, .55);
+    box-shadow: 0 0 26px rgba(255, 185, 0, .50);
 }
 
 .auth-erro {
@@ -166,11 +195,11 @@ a { text-decoration: none; }
 .voltar {
     display: inline-block;
     margin-top: 16px;
-    color: #aaa0c0;
+    color: #aaa1cc;
     font-size: 11px;
     transition: .3s;
 }
-.voltar:hover { color: #a78bfa; text-decoration: underline; }
+.voltar:hover { color: #ffd36b; text-decoration: underline; }
 
 /* Painel colorido com a curva grande */
 
@@ -189,7 +218,7 @@ a { text-decoration: none; }
     width: 300%;
     height: 100%;
     border-radius: 150px;
-    background: linear-gradient(135deg, #3a1f9e 0%, #7855e8 52%, #a78bfa 100%);
+    background: linear-gradient(135deg, #1b1446 0%, #2a1d6e 55%, #3b2a85 100%);
     transition: left 1.2s ease-in-out;
 }
 
@@ -248,12 +277,12 @@ a { text-decoration: none; }
     text-shadow: 0 0 14px rgba(0, 0, 0, .35);
 }
 
-.toggle-painel p { font-size: 13px; color: #f1ecff; }
+.toggle-painel p { font-size: 13px; color: #ddd6f4; }
 
 .toggle-btn {
     margin-top: 8px;
     padding: 13px 26px;
-    border: 2px solid #fff;
+    border: 2px solid #ffd36b;
     border-radius: 10px;
     color: #fff;
     font-family: 'Press Start 2P', monospace;
@@ -261,7 +290,7 @@ a { text-decoration: none; }
     transition: .3s;
 }
 
-.toggle-btn:hover { background: #fff; color: #3a1f9e; box-shadow: 0 0 22px rgba(255, 255, 255, .5); }
+.toggle-btn:hover { background: #ffb900; border-color: #ffb900; color: #1a1000; box-shadow: 0 0 22px rgba(255, 185, 0, .5); }
 
 a:focus-visible, button:focus-visible { outline: 3px solid #ffb900; outline-offset: 3px; }
 
@@ -277,7 +306,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #ffb900; outline-offs
         position: static;
         order: -1;
         pointer-events: auto;
-        background: linear-gradient(135deg, #3a1f9e, #7855e8 55%, #a78bfa);
+        background: linear-gradient(135deg, #1b1446, #2a1d6e 55%, #3b2a85);
         border-radius: 0 0 34px 34px;
     }
     .toggle-box::before { display: none; }
@@ -313,4 +342,5 @@ a:focus-visible, button:focus-visible { outline: 3px solid #ffb900; outline-offs
 @media (prefers-reduced-motion: reduce) {
     .form-box, .toggle-box::before, .toggle-painel { transition: none !important; }
     .toggle-painel::after { animation: none; }
+    body.tela-auth::after { animation: none; }
 }

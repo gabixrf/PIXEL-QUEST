@@ -122,6 +122,30 @@ foreach ($st->fetchAll() as $a) {
     ];
 }
 
+// Missões ativas (a mais recente de cada região) e missões já concluídas pelo aluno.
+// Buscadas UMA vez aqui, em vez de chamar status_missao() para cada região
+// (que repetia as consultas pesadas de aulas/progresso 4 vezes).
+$missoes_por_regiao = [];
+foreach ($conexao->query(
+    "SELECT m.*
+     FROM missoes m
+     INNER JOIN (
+         SELECT regiao_id, MAX(id) AS id
+         FROM missoes
+         WHERE ativa = 1
+         GROUP BY regiao_id
+     ) u ON u.id = m.id"
+) as $mm) {
+    $missoes_por_regiao[(int) $mm["regiao_id"]] = $mm;
+}
+
+$st = $conexao->prepare(
+    "SELECT missao_id FROM progresso
+     WHERE usuario_id = ? AND concluido = 1 AND missao_id IS NOT NULL"
+);
+$st->execute([$uid]);
+$missoes_feitas = array_flip(array_map("intval", array_column($st->fetchAll(), "missao_id")));
+
 // Monta os dados das regiões
 $regioes = [];
 
@@ -143,18 +167,17 @@ foreach ($lista as $r) {
         && $total > 0
         && $feitos >= $total;
 
-    // Consulta o status da missão pela função centralizada
-    $statusMissao = status_missao($conexao, $uid, $rid);
-
-    $m = $statusMissao["missao"] ?? null;
+    // Mesma regra de status_missao(): a missão só libera com todas as atividades concluídas
+    $m = $missoes_por_regiao[$rid] ?? null;
+    $liberada = $m !== null && !$bloqueada && $total > 0 && $feitos >= $total;
 
     if (!$m) {
         $missao = "nenhuma";
 
-    } elseif (!$statusMissao["liberada"]) {
+    } elseif (!$liberada) {
         $missao = "trancada";
 
-    } elseif ($statusMissao["concluida"]) {
+    } elseif (isset($missoes_feitas[(int) $m["id"]])) {
         $missao = "feita";
 
     } else {

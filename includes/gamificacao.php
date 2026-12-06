@@ -1,8 +1,4 @@
 <?php
-/**
- * PIXEL QUEST — regras centralizadas de conquistas.
- * Usa exclusivamente as tabelas e relações já presentes no banco atual.
- */
 
 if (!function_exists('conceder_conquistas')) {
     function conceder_conquistas(PDO $conexao, int $usuarioId): array

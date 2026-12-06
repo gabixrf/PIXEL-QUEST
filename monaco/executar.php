@@ -31,9 +31,26 @@ function responder(array $dados, int $status = 200): void
 |--------------------------------------------------------------------------
 */
 
-$configPath = "C:/xampp/private/onlinecompiler.php";
+// Procura o arquivo com a chave da API (ele não faz parte do repositório):
+//  1) XAMPP local: C:/xampp/private/onlinecompiler.php (fora da htdocs)
+//  2) Hospedagem online, fora da pasta pública: <raiz da conta>/private/onlinecompiler.php
+//  3) Hospedagem online, dentro do projeto: includes/onlinecompiler.php
+$candidatos = [
+    "C:/xampp/private/onlinecompiler.php",
+    __DIR__ . "/../../private/onlinecompiler.php",
+    __DIR__ . "/../includes/onlinecompiler.php"
+];
 
-if (!is_file($configPath)) {
+$configPath = null;
+
+foreach ($candidatos as $caminho) {
+    if (@is_file($caminho)) {
+        $configPath = $caminho;
+        break;
+    }
+}
+
+if ($configPath === null) {
     responder([
         "mensagem" => "Arquivo de configuração do executor não encontrado."
     ], 500);

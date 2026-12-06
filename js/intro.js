@@ -1,11 +1,4 @@
-/* =====================================================
-   PIXEL QUEST - TELA INICIAL
-   1) monta a cena (estrelas, luzes da vila, faíscas, mar, vaga-lumes, meteoros, parallax)
-   2) loading com herói caminhando até o Cristal do Conhecimento
-   3) PRESS START -> dissolve em pixels -> entrada orquestrada
-   4) frase digitada, botão START e transição para historia.php
-===================================================== */
-
+ 
 (() => {
     'use strict';
 
@@ -28,16 +21,6 @@
     const indicacao = $('.indicacao');
     const botaoSom = $('#botaoSom');
 
-    /* ==================== SOM (chiptune calmo: noite em 8 bits, estilo Mario / Pac-Man) ====================
-       Tudo sintetizado com as "vozes" dos consoles antigos. A música toca na tela inicial inteira
-       (loading, PRESS START e cena) e fica tranquila, para não cansar quem ouve por muito tempo.
-       Quatro camadas:
-       1) BAIXO: onda triangular, uma nota grave e longa nos tempos 1 e 3
-       2) MELODIA: onda quadrada, poucas notas espaçadas (8 compassos), com eco leve que dá sensação de espaço
-       3) ACOMPANHAMENTO: toquinhos bem baixinhos do acorde, só para dar um pulso de 8 bits
-       4) BATIDA: bumbo suave nos tempos 1 e 3 e um chimbal quase imperceptível nos tempos 2 e 4
-       Os acordes seguem Lá menor -> Fá -> Dó -> Sol, uma sequência de aventura (misteriosa, mas leve).
-       Para mudar o ritmo, altere o BPM abaixo (mais alto = mais rápido). */
 
     const Som = (() => {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -75,6 +58,8 @@
             [19, null, 17, null, 15, null, 19, null],
             [17, null, 14, null, 17, null, null, null]
         ];
+
+
 
         // a "voz" de 8 bits: um oscilador (quadrada ou triangular) com volume que nasce e some rápido.
         // O filtro corta os agudos mais estridentes.
@@ -153,7 +138,7 @@
             if (i === 2 || i === 6) chimbal(t, 0.006);
         }
 
-        // agenda a música um pouquinho à frente do relógio de áudio (ritmo sempre firme)
+       
         function agendar() {
             if (proximo < ctx.currentTime) proximo = ctx.currentTime + 0.05;
             while (proximo < ctx.currentTime + 0.5) {
